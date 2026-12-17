@@ -1171,7 +1171,7 @@ POP_SONGS.forEach(sg => { sg.g = 'pop'; initialSongData.push(sg); });
 /* =========================================================
    J-POP·애니 OST (g:'jpop') — an 은 어느 애니 노래인지 (정답 공개 때 함께 보여 준다)
    제목의 괄호 안은 원제·다른 이름이라, 제목 맞히기에서 하나만 적어도 정답.
-   새 곡은 이 목록이 아니라 파일에서 맨 나중에 붙는 JPOP_SONGS4 뒤에 새 목록으로 붙여야 기존 곡 번호가 안 바뀐다.
+   새 곡은 이 목록이 아니라 파일에서 맨 나중에 붙는 KPOP_SONGS5 뒤에 새 목록으로 붙여야 기존 곡 번호가 안 바뀐다.
    ========================================================= */
 const JPOP_SONGS = [
     {t:"위를 보고 걷자 (上を向いて歩こう) (Sukiyaki)", a:"사카모토 큐 (坂本九)", y:1961, l:"C35DrtPlUbc"},   /* 팬 업로드 — ?check 로 확인 */
@@ -1609,6 +1609,52 @@ const JPOP_SONGS4 = [
     {t:"고마워 (ありがとう) (Arigato) (아리가토)", a:"이키모노가카리 (Ikimonogakari)", y:2010, l:"VZBU8LvZ91Q"},
   ];
 JPOP_SONGS4.forEach(sg => { sg.g = 'jpop'; initialSongData.push(sg); });
+
+/* 2026-12 추가: 최신 K-POP. 새 곡은 이 목록 뒤에 새 목록으로 붙여야 기존 곡 번호가 안 바뀐다. */
+const KPOP_SONGS5 = [
+    {t:"체포하겠어 (You're Under Arrest)", a:"아일릿 (ILLIT)", y:2026, l:"V2V9-9VhYJo"},
+    {t:"It's Me (잇츠 미)", a:"아일릿 (ILLIT)", y:2026, l:"bMhDJ0S0OBA"},
+    {t:"With (위드)", a:"리센느 (RESCENE)", y:2026, l:"pey3E47eSc8"},
+    {t:"Looks Can Kill (룩스 캔 킬)", a:"IVE (아이브)", y:2026, l:"rsNhWkC4neE"},
+    {t:"BANG BANG (뱅뱅)", a:"IVE (아이브)", y:2026, l:"9qkpcLK422o"},
+    {t:"Heavy Serenade (헤비 세레나데)", a:"엔믹스 (NMIXX)", y:2026, l:"6Ycn9qZK09I"},
+    {t:"RUDE! (루드)", a:"하츠투하츠 (Hearts2Hearts)", y:2026, l:"F7sGJVUrkjQ"},
+    {t:"Lemon Tang (레몬 탱)", a:"하츠투하츠 (Hearts2Hearts)", y:2026, l:"1VqxWNwgf5Q"},
+    {t:"404 (New Era)", a:"키키 (KiiiKiii)", y:2026, l:"zhHB4dZTChw"},
+    {t:"Pop Off Pop Off (팝 오프 팝 오프)", a:"키키 (KiiiKiii)", y:2026, l:"UsbRoaH6y-Q"},
+    {t:"LEMONADE (레모네이드)", a:"에스파 (aespa)", y:2026, l:"83C3TZ4Zm_o"},
+    {t:"갑자기 (Suddenly)", a:"아이오아이 (I.O.I)", y:2026, l:"Jxgbfc89hNI"},
+    {t:"춤 (CHOOM)", a:"베이비몬스터 (BABYMONSTER)", y:2026, l:"x3eqqoZPV_E"},
+    {t:"BOOMPALA (붐팔라)", a:"르세라핌 (LE SSERAFIM)", y:2026, l:"V1Lr-_AxeR8"},
+    {t:"Skibidi (스키비디)", a:"소녀시대-효리수 (Girls' Generation-HRS)", y:2026, l:"oAwzFFEYm38"},
+    {t:"REDRED (레드레드)", a:"코르티스 (CORTIS)", y:2026, l:"7112WTKl45Y"},
+    {t:"SWIM (스윔)", a:"방탄소년단 (BTS)", y:2026, l:"b4iVv91Z6lY"},
+    {t:"CRASH (크래시)", a:"올데이 프로젝트 (ALLDAY PROJECT)", y:2026, l:"fKX00oJ7_Bs"},
+    {t:"기립 (GiiiRIP)", a:"빅뱅 (BIGBANG)", y:2026, l:"EWLIVoDJ26s"},
+    {t:"기쁨, 슬픔, 아름다운 마음 (Joy, Sorrow, A Beautiful Heart)", a:"AKMU (악뮤)", y:2026, l:"yh1M5uc4NJk"},
+    {t:"소문의 낙원 (Paradise of Rumors)", a:"AKMU (악뮤)", y:2026, l:"D54StAZFUrc"},
+    {t:"캐치 캐치 (Catch Catch)", a:"최예나 (YENA)", y:2026, l:"ItSKahBISg0"},
+    {t:"Dear my crazy soulmate (디어 마이 크레이지 소울메이트)", a:"아이유 (IU)", y:2026, l:"RdUV9Ms5GM4"},
+    {t:"삐그덕", a:"크러쉬 (Crush) feat. 아이유", y:2026, l:"bSs1gepe_cY"},
+    {t:"뛰어 (JUMP) (점프)", a:"블랙핑크 (BLACKPINK)", y:2025, l:"CgCVZdcKcqY"},
+    {t:"Blue Valentine (블루 발렌타인)", a:"엔믹스 (NMIXX)", y:2025, l:"EmeW6li6bbo"},
+    {t:"멸종위기사랑", a:"이찬혁", y:2025, l:"19oT04OuBhg"},
+    {t:"오늘만 I LOVE YOU (오늘만 아이 러브 유)", a:"보이넥스트도어 (BOYNEXTDOOR)", y:2025, l:"B4mLKcVIERs"},
+    {t:"The Chase (더 체이스)", a:"하츠투하츠 (Hearts2Hearts)", y:2025, l:"kxUA2wwYiME"},
+    {t:"FOCUS (포커스)", a:"하츠투하츠 (Hearts2Hearts)", y:2025, l:"Ur7aK4FvK-U"},
+    {t:"I DO ME (아이 두 미)", a:"키키 (KiiiKiii)", y:2025, l:"hAEfi_SKTEU"},
+    {t:"NOT CUTE ANYMORE (낫 큐트 애니모어)", a:"아일릿 (ILLIT)", y:2025, l:"x_RYZsOfpKY"},
+    {t:"SPAGHETTI (스파게티)", a:"르세라핌 (LE SSERAFIM) feat. 제이홉", y:2025, l:"TvVtYaqCni8"},
+    {t:"Dirty Work (더티 워크)", a:"에스파 (aespa)", y:2025, l:"M2WTUoy4y6E"},
+    {t:"XOXZ (엑스오엑스지)", a:"IVE (아이브)", y:2025, l:"B1ShLiq3EVc"},
+    {t:"ATTITUDE (애티튜드)", a:"IVE (아이브)", y:2025, l:"38xYeot-ciM"},
+    {t:"ONE MORE TIME (원 모어 타임)", a:"올데이 프로젝트 (ALLDAY PROJECT)", y:2025, l:"uhftYN6w3-s"},
+    {t:"LIKE YOU BETTER (라이크 유 베터)", a:"프로미스나인 (fromis_9)", y:2025, l:"r1QapH1SIAI"},
+    {t:"LOVE ATTACK (러브 어택)", a:"리센느 (RESCENE)", y:2024, l:"9XttLI0oH0I"},
+    {t:"그대 작은 나의 세상이 되어", a:"카더가든 (Car, the garden)", y:2021, l:"zTnjDFjSIfA"},
+    {t:"생각을 멈추다 보면", a:"최유리", y:2023, l:"aSVLYfvO-ws"},
+  ];
+KPOP_SONGS5.forEach(sg => { initialSongData.push(sg); });
 /* 인디 목록에 넣었지만 인디 밴드로 보기 어려운 곡 — 지우면 번호가 밀리므로 K-POP 으로 옮기기만 한다 */
 const NOT_INDIE = new Set(['9jFZdu0zTEA', 'CArrDsjdhbs', 'E8mi-j2dKSk', 'ZGReh7eNTUU', 'k5SE5Ds8d9w', 'iLlLLBuuvVU', 'seoMQRbOHSk', 'y5MAgMVwfFs', '1hZa60t8wSE', 'CbNmRJCkwQs', 'AVGIho5qcX0', 'M5lWvBG77yQ', 'iXVXgnE-L3E', 'ZH8Z3nUK8q8', 'KK-ffKikwBw', 'x3UQEawJPug', 'ZA3--erhtEI', 'Fafqw05BWAc', 'W6JnhyYPWKw', '2GWFpQbaLRM', 'LbPhA8tm8S0', '8eLYd_TuDlg']);
 initialSongData.forEach(sg => { if(sg.g === 'indie' && NOT_INDIE.has(sg.l)) delete sg.g; });
