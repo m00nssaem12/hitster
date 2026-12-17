@@ -305,7 +305,7 @@
       <div class="mode-pick" id="csPick"></div>
       <div id="csOpts"></div>
       <div class="field"><label>노래 종류</label><div class="opt-row" id="csMus"></div>
-        <p class="note" style="margin:6px 0 0">‘K-POP + 팝송’은 세 곡 중 한 곡쯤 팝송이 나와요. ‘팝송만’은 곡 수가 적어서(<span id="csPopN"></span>곡) 인원이 많으면 중간에 곡이 떨어질 수 있어요.</p></div>
+        <p class="note" style="margin:6px 0 0">K-POP과 다른 종류를 섞으면 세 곡 중 한 곡 넘게 다른 종류가 나와요. K-POP 없이 고르면 곡 수가 적어서 인원이 많을 때 중간에 곡이 떨어질 수 있어요.</p></div>
       <div class="field"><label>칠판 글씨 크기</label><div class="opt-row" id="csSize"></div></div>
       <button class="btn big" id="csStart" style="width:100%;margin-top:10px">시작하기</button>
     </div>
@@ -974,7 +974,7 @@ const P_ROOM = 'hitster/rooms', P_PRES = 'hitster/pres', P_CHAT = 'hitster/chat'
   ].filter(s => s.l);   /* 영상 ID(l)가 비어 있는 곡은 아직 준비 중이라 게임에서 뺀다 */
 
 /* =========================================================
-   팝송 (설정에서 'K-POP + 팝송' 또는 '팝송만'을 고르면 나와요)
+   팝송 (설정의 노래 종류에서 '팝송'을 고르면 나와요)
    g:'pop' 이 붙은 곡이 팝송. 연도는 싱글 발표 연도 기준.
    ========================================================= */
 const POP_SONGS = [
@@ -1167,6 +1167,456 @@ const POP_SONGS = [
   ];
 /* K-POP 목록 뒤에 붙인다 — 기존 곡 번호(카드 번호)가 바뀌지 않게 반드시 '뒤에' 붙일 것 */
 POP_SONGS.forEach(sg => { sg.g = 'pop'; initialSongData.push(sg); });
+
+/* =========================================================
+   J-POP·애니 OST (g:'jpop') — an 은 어느 애니 노래인지 (정답 공개 때 함께 보여 준다)
+   제목의 괄호 안은 원제·다른 이름이라, 제목 맞히기에서 하나만 적어도 정답.
+   새 곡은 이 목록이 아니라 파일에서 맨 나중에 붙는 JPOP_SONGS4 뒤에 새 목록으로 붙여야 기존 곡 번호가 안 바뀐다.
+   ========================================================= */
+const JPOP_SONGS = [
+    {t:"위를 보고 걷자 (上を向いて歩こう) (Sukiyaki)", a:"사카모토 큐 (坂本九)", y:1961, l:"C35DrtPlUbc"},   /* 팬 업로드 — ?check 로 확인 */
+    {t:"한밤중의 도어 (真夜中のドア) (Stay With Me)", a:"마츠바라 미키 (Miki Matsubara)", y:1979, l:"VEe_yIbW64w"},
+    {t:"Plastic Love (플라스틱 러브)", a:"타케우치 마리야 (Mariya Takeuchi)", y:1984, l:"T_lC2O1oIew"},
+    {t:"Get Wild (겟 와일드)", a:"TM NETWORK (티엠 네트워크)", y:1987, l:"r107W1YXrSM", an:"시티헌터"},
+    {t:"이웃집 토토로 (となりのトトロ) (Tonari no Totoro)", a:"이노우에 아즈미 (Azumi Inoue)", y:1988, l:"PNkaoGmelzc", an:"이웃집 토토로"},   /* 팬 업로드 — ?check 로 확인 */
+    {t:"CHA-LA HEAD-CHA-LA (차라 헷차라)", a:"카게야마 히로노부 (Hironobu Kageyama)", y:1989, l:"JZQ3oUSSyHo", an:"드래곤볼 Z"},   /* 원가수 2005년 재녹음 음원 · 연도는 원곡(1989) 기준 */
+    {t:"문라이트 전설 (ムーンライト伝説) (Moonlight Densetsu)", a:"DALI (달리)", y:1992, l:"6KYk5a93OC8", an:"세일러문"},
+    {t:"지지 말아요 (負けないで) (Makenaide)", a:"ZARD (자드)", y:1993, l:"NCPH9JUFESA"},   /* 라이브 영상 — ?check 로 확인 */
+    {t:"로빈슨 (ロビンソン) (Robinson)", a:"스피츠 (Spitz)", y:1995, l:"51CH3dPaWXc"},
+    {t:"잔혹한 천사의 테제 (残酷な天使のテーゼ) (A Cruel Angel's Thesis)", a:"타카하시 요코 (Yoko Takahashi)", y:1995, l:"o6wtDPVkKqI", an:"신세기 에반게리온"},
+    {t:"체리 (チェリー) (Cherry)", a:"스피츠 (Spitz)", y:1996, l:"Eze6-eHmtJg"},
+    {t:"목표는 포켓몬 마스터 (めざせポケモンマスター) (Mezase Pokemon Master)", a:"마츠모토 리카 (Rika Matsumoto)", y:1997, l:"E_BsL8_cFnE", an:"포켓몬스터"},
+    {t:"Automatic (오토매틱)", a:"우타다 히카루 (Hikaru Utada)", y:1998, l:"-9DxpPiE458"},
+    {t:"First Love (퍼스트 러브)", a:"우타다 히카루 (Hikaru Utada)", y:1999, l:"o1sUaVJUeB0"},
+    {t:"Butter-Fly (버터플라이)", a:"와다 코지 (Koji Wada)", y:1999, l:"bzLgbHY5xbs", an:"디지몬 어드벤처"},   /* 짧은 영상·특별 영상 — ?check 로 확인 */
+    {t:"We Are! (위 아) (ウィーアー!)", a:"키타다니 히로시 (Hiroshi Kitadani)", y:1999, l:"dM7x1PNZDo0", an:"원피스"},   /* 짧은 영상·특별 영상 — ?check 로 확인 */
+    {t:"천체관측 (天体観測) (Tentai Kansoku)", a:"BUMP OF CHICKEN (범프 오브 치킨)", y:2001, l:"j7CDb610Bg0"},
+    {t:"secret base (시크릿 베이스) (네가 준 것)", a:"ZONE (존)", y:2001, l:"fRQtDjiRtI8"},
+    {t:"눈의 꽃 (雪の華) (Yuki no Hana)", a:"나카시마 미카 (Mika Nakashima)", y:2003, l:"mF5Qq2YheTg"},
+    {t:"폴리리듬 (ポリリズム) (Polyrhythm)", a:"Perfume (퍼퓸)", y:2007, l:"KbiSxunJatM"},
+    {t:"블루버드 (ブルーバード) (Blue Bird)", a:"이키모노가카리 (Ikimonogakari)", y:2008, l:"KpsJWFuVTdI", an:"나루토 질풍전"},
+    {t:"PONPONPON (퐁퐁퐁)", a:"캬리 파뮤파뮤 (Kyary Pamyu Pamyu)", y:2011, l:"yzC4hFK5P3g"},
+    {t:"crossing field (크로싱 필드)", a:"LiSA (리사)", y:2012, l:"KId6eunoiWk", an:"소드 아트 온라인"},
+    {t:"사랑하는 포춘쿠키 (恋するフォーチュンクッキー) (Koisuru Fortune Cookie)", a:"AKB48", y:2013, l:"dFf4AgBNR1E"},
+    {t:"천본앵 (千本桜) (Senbonzakura)", a:"와가키밴드 (Wagakki Band)", y:2014, l:"K_xTet06SUo"},   /* 원곡은 보컬로이드 곡(2011) · 와가키밴드 버전 연도 */
+    {t:"unravel (언래블)", a:"TK from 린토시테시구레 (TK)", y:2014, l:"Fve_lHIPa-I", an:"도쿄 구울"},
+    {t:"해바라기의 약속 (ひまわりの約束) (Himawari no Yakusoku)", a:"하타 모토히로 (Motohiro Hata)", y:2014, l:"rKsQ-3N-Bks", an:"도라에몽 스탠 바이 미"},
+    {t:"실루엣 (シルエット) (Silhouette)", a:"KANA-BOON (카나분)", y:2014, l:"dlFA0Zq1k2A", an:"나루토 질풍전"},
+    {t:"슈가송과 비터스텝 (シュガーソングとビターステップ) (Sugar Song and Bitter Step)", a:"UNISON SQUARE GARDEN (유니즌 스퀘어 가든)", y:2015, l:"3exsRhw3xt8", an:"혈계전선"},   /* 짧은 영상·특별 영상 — ?check 로 확인 */
+    {t:"전전전세 (前前前世) (Zenzenzense)", a:"RADWIMPS (래드윔프스)", y:2016, l:"PDSkFeMVNFs", an:"너의 이름은"},
+    {t:"아무것도 아니야 (なんでもないや) (Nandemonaiya)", a:"RADWIMPS (래드윔프스)", y:2016, l:"n89SKAymNfA", an:"너의 이름은"},
+    {t:"스파클 (スパークル) (Sparkle)", a:"RADWIMPS (래드윔프스)", y:2016, l:"a2GujJZfXpg", an:"너의 이름은"},
+    {t:"사랑 (恋) (Koi)", a:"호시노 겐 (Gen Hoshino)", y:2016, l:"jhOVibLEDhA"},
+    {t:"피스 사인 (ピースサイン) (Peace Sign)", a:"요네즈 켄시 (Kenshi Yonezu)", y:2017, l:"9aJVr5tTTWk", an:"나의 히어로 아카데미아"},
+    {t:"쏘아올린 불꽃 (打上花火) (Uchiage Hanabi)", a:"DAOKO & 요네즈 켄시 (Kenshi Yonezu)", y:2017, l:"-tKVN2mAKRI", an:"쏘아올린 불꽃, 밑에서 볼까? 옆에서 볼까?"},
+    {t:"Lemon (레몬)", a:"요네즈 켄시 (Kenshi Yonezu)", y:2018, l:"SX_ViT4Ra7k"},
+    {t:"도라에몽 (ドラえもん) (Doraemon)", a:"호시노 겐 (Gen Hoshino)", y:2018, l:"ypRTzt1KrF8", an:"도라에몽"},
+    {t:"메리골드 (マリーゴールド) (Marigold)", a:"아이묭 (Aimyon)", y:2018, l:"0xSiBpUdW4E"},
+    {t:"푸름과 여름 (青と夏) (Ao to Natsu)", a:"Mrs. GREEN APPLE (미세스 그린 애플)", y:2018, l:"m34DPnRUfMU"},
+    {t:"홍련화 (紅蓮華) (Gurenge)", a:"LiSA (리사)", y:2019, l:"CwkzK-F0Y00", an:"귀멸의 칼날"},
+    {t:"Pretender (프리텐더)", a:"Official髭男dism (오피셜히게단디즘) (Official Hige Dandism)", y:2019, l:"TQ8WlA2GXbk"},
+    {t:"백일 (白日) (Hakujitsu)", a:"King Gnu (킹누)", y:2019, l:"ony539T074w"},
+    {t:"사랑이 할 수 있는 일이 아직 있을까 (愛にできることはまだあるかい)", a:"RADWIMPS (래드윔프스)", y:2019, l:"EQ94zflNqn4", an:"날씨의 아이"},
+    {t:"인페르노 (インフェルノ) (Inferno)", a:"Mrs. GREEN APPLE (미세스 그린 애플)", y:2019, l:"wfCcs0vLysk", an:"불꽃 소방대"},
+    {t:"불꽃 (炎) (Homura)", a:"LiSA (리사)", y:2020, l:"4DxL6IKmXx4", an:"귀멸의 칼날: 무한열차편"},
+    {t:"군청 (群青) (Gunjo)", a:"YOASOBI (요아소비)", y:2020, l:"Y4nEEZwckuU"},
+    {t:"드라이플라워 (ドライフラワー) (Dry Flower)", a:"유우리 (Yuuri)", y:2020, l:"kzZ6KXDM1RI"},
+    {t:"괴수의 꽃노래 (怪獣の花唄) (Kaiju no Hanauta)", a:"Vaundy (바운디)", y:2020, l:"UM9XNpgrqVk"},
+    {t:"회회기담 (廻廻奇譚) (Kaikai Kitan)", a:"Eve (이브)", y:2020, l:"1tk1pqwrOys", an:"주술회전"},
+    {t:"감전 (感電) (Kanden)", a:"요네즈 켄시 (Kenshi Yonezu)", y:2020, l:"UFQEttrn6CQ"},
+    {t:"무지개 (虹) (Niji)", a:"스다 마사키 (Masaki Suda)", y:2020, l:"hkBbUf4oGfA", an:"도라에몽 스탠 바이 미 2"},
+    {t:"괴물 (怪物) (Kaibutsu)", a:"YOASOBI (요아소비)", y:2021, l:"dy90tA3TT1c", an:"비스타즈"},
+    {t:"Cry Baby (크라이 베이비)", a:"Official髭男dism (오피셜히게단디즘) (Official Hige Dandism)", y:2021, l:"O1bhZgkC4Gw", an:"도쿄 리벤저스"},
+    {t:"잔향산가 (残響散歌) (Zankyosanka)", a:"Aimer (에메)", y:2021, l:"tLQLa6lM3Us", an:"귀멸의 칼날: 유곽편"},
+    {t:"One Last Kiss (원 라스트 키스)", a:"우타다 히카루 (Hikaru Utada)", y:2021, l:"0Uhh62MUEic", an:"신 에반게리온 극장판"},
+    {t:"키라리 (きらり) (Kirari)", a:"후지이 카제 (Fujii Kaze)", y:2021, l:"TcLLpZBWsck"},
+    {t:"베텔기우스 (ベテルギウス) (Betelgeuse)", a:"유우리 (Yuuri)", y:2021, l:"cbqvxDTLMps"},
+    {t:"신시대 (新時代) (New Genesis)", a:"Ado (아도)", y:2022, l:"1FliVTcX8bQ", an:"원피스 필름 레드"},
+    {t:"믹스 너츠 (ミックスナッツ) (Mixed Nuts)", a:"Official髭男dism (오피셜히게단디즘) (Official Hige Dandism)", y:2022, l:"CbH2F0kXgTY", an:"스파이 패밀리"},
+    {t:"축복 (祝福) (The Blessing)", a:"YOASOBI (요아소비)", y:2022, l:"3eytpBOkOFA", an:"기동전사 건담: 수성의 마녀"},
+    {t:"제ZERO감 (第ゼロ感) (제제로감)", a:"10-FEET (텐피트)", y:2022, l:"EsJGbHJyXYc", an:"더 퍼스트 슬램덩크"},
+    {t:"스즈메 (すずめ) (Suzume)", a:"RADWIMPS (래드윔프스) feat. 토아카", y:2022, l:"Xs0Lxif1u9E", an:"스즈메의 문단속"},
+    {t:"KICK BACK (킥 백)", a:"요네즈 켄시 (Kenshi Yonezu)", y:2022, l:"M2cckDmNLMI", an:"체인소 맨"},
+    {t:"NIGHT DANCER (나이트 댄서)", a:"imase (이마세)", y:2022, l:"kagoEGKHZvU"},
+    {t:"아이돌 (アイドル) (Idol)", a:"YOASOBI (요아소비)", y:2023, l:"ZRtdQ81jPUQ", an:"최애의 아이"},
+    {t:"용사 (勇者) (The Brave)", a:"YOASOBI (요아소비)", y:2023, l:"OIBODIPC_8Y", an:"장송의 프리렌"},
+    {t:"창 (唱) (Show)", a:"Ado (아도)", y:2023, l:"pgXpM4l_MwI"},
+    {t:"케세라세라 (ケセラセラ) (Que Sera Sera)", a:"Mrs. GREEN APPLE (미세스 그린 애플)", y:2023, l:"Jy-QS27q7lA"},
+    {t:"Bling-Bang-Bang-Born (블링 뱅 뱅 본)", a:"Creepy Nuts (크리피 넛츠)", y:2024, l:"mLW35YMzELE", an:"마슐"},
+  ];
+JPOP_SONGS.forEach(sg => { sg.g = 'jpop'; initialSongData.push(sg); });
+
+/* =========================================================
+   한국 인디 음악 (g:'indie')
+   ========================================================= */
+const INDIE_SONGS = [
+    {t:"챠우챠우", a:"델리스파이스 (Deli Spice)", y:1997, l:"5l6Fz2bgos4"},   /* 팬 업로드 — ?check 로 확인 */
+    {t:"Think About' Chu (씽크 어바웃 츄)", a:"아소토 유니온 (Asoto Union)", y:2003, l:"ilz0H_9J2A8"},   /* 팬 업로드 — ?check 로 확인 */
+    {t:"숨길 수 없어요", a:"롤러코스터 (Roller Coaster)", y:2004, l:"LbPhA8tm8S0"},
+    {t:"날개", a:"못 (Mot)", y:2004, l:"Gd1RNbhF6A8"},   /* 팬 업로드 — ?check 로 확인 */
+    {t:"Superfantastic (슈퍼판타스틱)", a:"페퍼톤스 (Peppertones)", y:2005, l:"UptuSYZ3ZSE"},   /* 팬 업로드 — ?check 로 확인 */
+    {t:"아름다운 것", a:"언니네 이발관", y:2008, l:"MYYXLw8jRD0"},   /* 방송 무대 영상 — ?check 로 확인 */
+    {t:"달이 차오른다, 가자", a:"장기하와 얼굴들", y:2009, l:"A9CNn-49w0A"},   /* 방송 무대 영상 — ?check 로 확인 */
+    {t:"고백", a:"뜨거운 감자 (Hot Potato)", y:2010, l:"0JRGKQKUtNo"},
+    {t:"가끔 미치도록 네가 안고 싶어질 때가 있어", a:"가을방학", y:2010, l:"3cS964_AlMY"},   /* 팬 업로드 — ?check 로 확인 */
+    {t:"그렇고 그런 사이", a:"장기하와 얼굴들", y:2011, l:"ixfXGcuINx4"},
+    {t:"Little Star (리틀 스타)", a:"스탠딩에그 (Standing Egg)", y:2011, l:"dI8NZsjRyGk"},
+    {t:"우린 지금 어디쯤에 있는 걸까", a:"랄라스윗 (Lalasweet)", y:2011, l:"s5sdYuKks4k"},
+    {t:"SILLY (실리)", a:"데이브레이크 (Daybreak)", y:2012, l:"NOCO9pior78"},
+    {t:"노래는 불빛처럼 달린다", a:"페퍼톤스 (Peppertones)", y:2012, l:"0V6Vr0rJVZQ"},
+    {t:"오빠야", a:"신현희와김루트 (Seenroot)", y:2015, l:"OmjN_b07syo"},
+    {t:"민들레", a:"우효 (OOHYO)", y:2017, l:"qr9i9jRuTug"},
+    {t:"긴 꿈", a:"새소년 (SE SO NEON)", y:2017, l:"pgm4VRxMcew"},   /* 방송 무대 영상 — ?check 로 확인 */
+    {t:"Wanli (완리) (万里)", a:"혁오 (HYUKOH)", y:2017, l:"mmDD-QWlQpU"},
+    {t:"LOVE YA! (러브 야)", a:"혁오 (HYUKOH)", y:2018, l:"aKHbqm-D62Y"},
+    {t:"사라지는 꿈", a:"술탄 오브 더 디스코 (Sultan of the Disco)", y:2018, l:"7fsavq0mU2k"},
+    {t:"여기에 있자", a:"설 (SURL)", y:2018, l:"MgsAqBd1HOQ"},
+    {t:"빌런 (Villain)", a:"스텔라장 (Stella Jang)", y:2020, l:"ghpn99s8I-U"},
+    {t:"오늘의 기분", a:"치즈 (CHEEZE)", y:2020, l:"zRq_DlEzygk"},
+    {t:"서울의 잠 못 이루는 밤", a:"10cm (십센치) feat. 이수현", y:2021, l:"KK-ffKikwBw"},
+    {t:"Hi Bully (하이 불리)", a:"터치드 (TOUCHED)", y:2021, l:"x7lduCekwu4"},
+    {t:"초록을거머쥔우리는", a:"잔나비 (JANNABI)", y:2022, l:"TqVw-Lv3wBo"},
+    {t:"그라데이션 (Gradation)", a:"10cm (십센치)", y:2022, l:"ZH8Z3nUK8q8"},
+    {t:"봄 to 러브 (For Love) (봄 투 러브)", a:"10cm (십센치)", y:2022, l:"iXVXgnE-L3E"},
+    {t:"사랑하게 될 거야", a:"한로로 (HANRORO)", y:2023, l:"h0KIWaUEIgQ"},
+    {t:"금붕어", a:"한로로 (HANRORO)", y:2023, l:"dAgY7zUqd8E"},
+    {t:"pony (포니)", a:"잔나비 (JANNABI)", y:2023, l:"rm5E5paKGLo"},
+    {t:"멸종", a:"쏜애플 (THORNAPPLE)", y:2023, l:"aezBwpaHxD8"},
+    {t:"Boogie Man (부기맨)", a:"루시 (LUCY)", y:2023, l:"MjMVg4sBEr8"},
+    {t:"love. (러브)", a:"wave to earth (웨이브 투 어스)", y:2023, l:"Q49pnA4jsp8"},
+    {t:"APEX (에이펙스)", a:"실리카겔 (Silica Gel)", y:2023, l:"VB9cyPJCtok"},
+    {t:"게임 오버 ? (GAME OVER ?)", a:"한로로 (HANRORO)", y:2026, l:"qrzKsS-4lZo"},
+  ];
+INDIE_SONGS.forEach(sg => { sg.g = 'indie'; initialSongData.push(sg); });
+
+/* 두 번째 추가분. 새 곡은 늘 맨 아래에 새 목록으로 붙여야 앞 곡들의 번호가 안 바뀐다. */
+const JPOP_SONGS2 = [
+    {t:"세상이 끝날 때까지는 (世界が終るまでは…) (Sekai ga Owaru made wa)", a:"WANDS (완즈)", y:1994, l:"P199MdOxVeI", an:"슬램덩크"},   /* 팬 업로드 — ?check 로 확인 */
+    {t:"반짝이는 순간에 사로잡혀 (煌めく瞬間に捕われて) (Kirameku Toki ni Torawarete)", a:"MANISH (매니시)", y:1995, l:"8B-cY0GXlgA", an:"슬램덩크"},   /* 팬 업로드 — ?check 로 확인 */
+    {t:"마이 프렌드 (マイ フレンド) (My Friend)", a:"ZARD (자드)", y:1996, l:"_A2th9RSL4U", an:"슬램덩크"},   /* 라이브 영상 · 연도는 원곡 기준 */
+    {t:"DAN DAN 마음이 끌려 (DAN DAN 心魅かれてく) (Dan Dan Kokoro Hikareteku)", a:"FIELD OF VIEW (필드 오브 뷰)", y:1996, l:"7p2Eky3FtdY", an:"드래곤볼 GT"},   /* 팬 업로드 — ?check 로 확인 */
+    {t:"Rage your dream (레이지 유어 드림)", a:"m.o.v.e (무브)", y:1998, l:"KoFSQeOAYz4", an:"이니셜 D"},
+    {t:"Driver's High (드라이버즈 하이)", a:"L'Arc~en~Ciel (라르크 앙 시엘)", y:1999, l:"bzuuxp7dsxQ", an:"GTO"},
+    {t:"꼬마마법사 카니발!! (おジャ魔女カーニバル!!) (Ojamajo Carnival)", a:"MAHO堂 (마호도)", y:1999, l:"gM5yKQfdlk8", an:"꼬마마법사 레미"},   /* 팬 업로드 — ?check 로 확인 */
+    {t:"The Biggest Dreamer (더 비기스트 드리머)", a:"와다 코지 (Koji Wada)", y:2001, l:"zZZFWuwuuZA", an:"디지몬 테이머즈"},   /* 팬 업로드 — ?check 로 확인 */
+    {t:"그렇게 함께였는데 (あんなに一緒だったのに) (Anna ni Issho Datta no ni)", a:"See-Saw (시소)", y:2002, l:"j9qsUMuhVXM", an:"기동전사 건담 SEED"},   /* 팬 업로드 — ?check 로 확인 */
+    {t:"코코로오도루 (ココロオドル) (Kokoro Odoru) (마음이 춤춘다)", a:"nobodyknows+ (노바디노즈)", y:2004, l:"8pQuRe_2gBs", an:"SD건담 포스"},
+    {t:"너는 나를 닮았어 (君は僕に似ている) (Kimi wa Boku ni Niteiru)", a:"See-Saw (시소)", y:2005, l:"ORW1BKBe0DE", an:"기동전사 건담 SEED DESTINY"},   /* 팬 업로드 — ?check 로 확인 */
+    {t:"결심의 아침에 (決意の朝に) (Ketsui no Asa ni)", a:"Aqua Timez (아쿠아 타임즈)", y:2006, l:"mLMluQow_TA", an:"브레이브 스토리"},
+    {t:"발랄라이카 (バラライカ) (Balalaika)", a:"츠키시마 키라리 (月島きらり) (쿠스미 코하루)", y:2006, l:"SYLWe09cOjc", an:"키라링☆레볼루션"},
+    {t:"Together (투게더)", a:"아키요시 후미에 (あきよしふみえ)", y:2006, l:"bQKg8wVeIQ4", an:"포켓몬스터 DP"},   /* 팬 업로드 — ?check 로 확인 */
+    {t:"God knows... (갓 노즈)", a:"스즈미야 하루히 (涼宮ハルヒ) (히라노 아야) (Aya Hirano)", y:2006, l:"WWB01IuMvzA", an:"스즈미야 하루히의 우울"},   /* 팬 업로드 — ?check 로 확인 */
+    {t:"Beautiful World (뷰티풀 월드)", a:"우타다 히카루 (Hikaru Utada)", y:2007, l:"jmKRgqWGrWc", an:"에반게리온: 서"},
+    {t:"하늘색 데이즈 (空色デイズ) (Sorairo Days)", a:"나카가와 쇼코 (Shoko Nakagawa)", y:2007, l:"vVGa8I0Atcg", an:"천원돌파 그렌라간"},
+    {t:"시간을 새기는 노래 (時を刻む唄) (Toki wo Kizamu Uta)", a:"Lia (리아)", y:2008, l:"E3wWC6Cfikg", an:"클라나드 애프터 스토리"},   /* 팬 업로드 — ?check 로 확인 */
+    {t:"My Soul, Your Beats! (마이 소울 유어 비츠)", a:"Lia (리아)", y:2010, l:"PJidGp6Dxkw", an:"엔젤 비트!"},   /* 팬 업로드 — ?check 로 확인 */
+    {t:"사무라이 하트 (サムライハート) (Samurai Heart)", a:"SPYAIR (스파이에어)", y:2011, l:"yDDBaQnd9Ls", an:"은혼"},   /* 팬 업로드 — ?check 로 확인 */
+    {t:"커넥트 (コネクト) (Connect)", a:"ClariS (클라리스)", y:2011, l:"xFWQjAYfR1k", an:"마법소녀 마도카☆마기카"},   /* 팬 업로드 — ?check 로 확인 */
+    {t:"oath sign (오스 사인)", a:"LiSA (리사)", y:2011, l:"OcNSFV5Io0Q", an:"Fate/Zero"},
+    {t:"RPG (알피지)", a:"SEKAI NO OWARI (세카이 노 오와리)", y:2013, l:"Mi9uNu35Gmk", an:"짱구는 못말려 극장판"},
+    {t:"오드루프 (オドループ) (oddloop) (Oddloop)", a:"FREDERIC (프레데릭)", y:2014, l:"PCp2iXA1uLE"},
+    {t:"히로인 (ヒロイン) (Heroine)", a:"back number (백넘버)", y:2015, l:"VPZK72W4Xxw"},
+    {t:"이름을 부를게 (名前を呼ぶよ) (Namae wo Yobu yo)", a:"럭라이프 (ラックライフ) (Luck Life)", y:2016, l:"-g6MYL5lOZs", an:"문호 스트레이독스"},
+    {t:"친구여 ~ 앞으로도 계속… (友よ) (Tomo yo) (친구여)", a:"케츠메이시 (ケツメイシ) (Ketsumeishi)", y:2016, l:"IV7usfiEbms", an:"짱구는 못말려 극장판"},
+    {t:"Red Swan (레드 스완)", a:"YOSHIKI (요시키) feat. HYDE (하이도)", y:2018, l:"r1XE8ON8fos", an:"진격의 거인"},
+    {t:"봄날 (ハルノヒ) (Harunohi) (하루노히)", a:"아이묭 (Aimyon)", y:2019, l:"pfGI91CFtRg", an:"짱구는 못말려 극장판"},
+    {t:"바다의 유령 (海の幽霊) (Umi no Yurei)", a:"요네즈 켄시 (Kenshi Yonezu)", y:2019, l:"1s84rIhPuhk", an:"해수의 아이"},
+    {t:"예스터데이 (イエスタデイ) (Yesterday)", a:"Official髭男dism (오피셜히게단디즘) (Official Hige Dandism)", y:2019, l:"DuMqFknYHBs", an:"HELLO WORLD"},
+    {t:"꽃에 망령 (花に亡霊) (Hana ni Borei)", a:"요루시카 (ヨルシカ) (Yorushika)", y:2020, l:"9lVPAWLWtWc", an:"울고 싶은 나는 고양이 가면을 쓴다"},
+    {t:"Black Catcher (블랙 캐처)", a:"비케블랑카 (Vicke Blanka)", y:2020, l:"hP6VM6YAMIE", an:"블랙 클로버"},
+    {t:"Hero too (히어로 투)", a:"1학년 A반 밴드 (A밴드)", y:2020, l:"GgwUenaQqlM", an:"나의 히어로 아카데미아"},
+    {t:"돌파구 (突破口) (Toppako)", a:"SUPER BEAVER (슈퍼 비버)", y:2020, l:"AT2tulhSprE", an:"하이큐!! TO THE TOP"},
+    {t:"역몽 (逆夢) (Sakayume)", a:"King Gnu (킹누)", y:2021, l:"M6gcoDN9jBc", an:"극장판 주술회전 0"},
+    {t:"악마의 아이 (悪魔の子) (Akuma no Ko)", a:"히구치 아이 (ヒグチアイ) (Ai Higuchi)", y:2022, l:"WPl10ZrhCtk", an:"진격의 거인"},
+    {t:"역광 (逆光) (Backlight) (Gyakko)", a:"Ado (아도)", y:2022, l:"gt-v_YCkaMY", an:"원피스 필름 레드"},
+    {t:"나는 최강 (私は最強) (I'm Invincible) (Watashi wa Saikyo)", a:"Ado (아도)", y:2022, l:"sk1Z-Hqwwog", an:"원피스 필름 레드"},
+    {t:"우타카타 랄라바이 (ウタカタララバイ) (Fleeting Lullaby) (Utakata Lullaby)", a:"Ado (아도)", y:2022, l:"hyV1AJiFNyo", an:"원피스 필름 레드"},
+    {t:"Tot Musica (토트 무지카)", a:"Ado (아도)", y:2022, l:"V9_ZpqfqHFI", an:"원피스 필름 레드"},
+    {t:"파이트 송 (ファイトソング) (Fight Song)", a:"Eve (이브)", y:2022, l:"2eOg5DoYuwU", an:"체인소 맨"},
+    {t:"인연의 기적 (絆ノ奇跡) (Kizuna no Kiseki)", a:"MAN WITH A MISSION (맨 위드 어 미션) & milet (밀레)", y:2023, l:"Jb6Zlg30rgk", an:"귀멸의 칼날: 도공 마을편"},
+    {t:"푸름이 사는 곳 (青のすみか) (Ao no Sumika) (Where Our Blue Is)", a:"키타니 타츠야 (キタニタツヤ) (Tatsuya Kitani)", y:2023, l:"zuoVd2QNxJo", an:"주술회전"},
+    {t:"최고도달점 (最高到達点) (Saiko Totatsuten)", a:"SEKAI NO OWARI (세카이 노 오와리)", y:2023, l:"SR89b0qqRAg", an:"원피스"},
+    {t:"more than words (모어 댄 워즈)", a:"히츠지분가쿠 (羊文学) (양문학) (Hitsujibungaku)", y:2023, l:"kGY6N9DL4Jw", an:"주술회전"},
+    {t:"꽃이 되어 (花になって) (Hana ni Natte) (Be a flower)", a:"녹황색사회 (緑黄色社会) (Ryokuoushoku Shakai)", y:2023, l:"v-WcMQbXbKY", an:"약사의 혼잣말"},
+    {t:"맑다 (晴る) (Haru) (Sunny)", a:"요루시카 (ヨルシカ) (Yorushika)", y:2024, l:"CkvWJNt77mU", an:"장송의 프리렌"},
+    {t:"오렌지 (オレンジ) (Orange)", a:"SPYAIR (스파이에어)", y:2024, l:"YkVjY1F-Eoc", an:"하이큐!! 쓰레기장의 결전"},
+    {t:"라일락 (ライラック) (Lilac)", a:"Mrs. GREEN APPLE (미세스 그린 애플)", y:2024, l:"QjrkrVmC-8M", an:"망각 배터리"},
+    {t:"UNDEAD (언데드)", a:"YOASOBI (요아소비)", y:2024, l:"Jj1_mfUzjOs", an:"모노가타리 시리즈"},
+    {t:"오토노케 (オトノケ) (Otonoke)", a:"Creepy Nuts (크리피 넛츠)", y:2024, l:"tRwHpyOq4P4", an:"단다단"},
+    {t:"괴수 (怪獣) (Kaiju)", a:"사카낙션 (サカナクション) (sakanaction)", y:2025, l:"a8dgNdJVluc", an:"지. -지구의 운동에 대하여-"},
+    {t:"쿠스시키 (クスシキ) (KUSUSHIKI)", a:"Mrs. GREEN APPLE (미세스 그린 애플)", y:2025, l:"RCaTLn4qoz4", an:"약사의 혼잣말"},
+    {t:"잔혹한 밤에 빛나라 (残酷な夜に輝け) (Zankoku na Yoru ni Kagayake)", a:"LiSA (리사)", y:2025, l:"ysdtX8kRTuQ", an:"귀멸의 칼날: 무한성편"},
+    {t:"태양이 떠오르지 않는 세계 (太陽が昇らない世界) (Taiyo ga Noboranai Sekai)", a:"Aimer (에메)", y:2025, l:"DJOf0XtVpkI", an:"귀멸의 칼날: 무한성편"},
+    {t:"JANE DOE (제인 도)", a:"요네즈 켄시 (Kenshi Yonezu) & 우타다 히카루 (Hikaru Utada)", y:2025, l:"sPLqsLsooJY", an:"체인소 맨: 레제편"},
+    {t:"AIZO (아이조)", a:"King Gnu (킹누)", y:2026, l:"zz2a9Q2Wru0", an:"주술회전"},
+  ];
+JPOP_SONGS2.forEach(sg => { sg.g = 'jpop'; initialSongData.push(sg); });
+
+const INDIE_SONGS2 = [
+    {t:"나의 외로움이 너를 부를 때", a:"장필순", y:1997, l:"2GWFpQbaLRM"},   /* 라이브 영상 · 연도는 원곡 기준 */
+    {t:"고양이와 새에 관한 진실", a:"델리스파이스 (Deli Spice)", y:2000, l:"7V6rYb1TIg0"},
+    {t:"Love Is a Song (러브 이즈 어 송)", a:"DJ 소울스케이프 (DJ Soulscape)", y:2000, l:"8eLYd_TuDlg"},   /* 팬 업로드 — ?check 로 확인 */
+    {t:"내게 돌아와", a:"트랜스픽션 (Transfixion)", y:2002, l:"W6JnhyYPWKw"},   /* 팬 업로드 — ?check 로 확인 */
+    {t:"Happy Birthday to Me (해피 버스데이 투 미)", a:"불독맨션 (Bulldog Mansion)", y:2002, l:"MGC0iPQ3PHU"},   /* 팬 업로드 — ?check 로 확인 */
+    {t:"Close (클로즈)", a:"못 (Mot)", y:2004, l:"sTeTdSY7X98"},   /* 팬 업로드 — ?check 로 확인 */
+    {t:"청춘예찬", a:"자우림 (Jaurim)", y:2005, l:"ZA3--erhtEI"},
+    {t:"Bikini (비키니)", a:"페퍼톤스 (Peppertones)", y:2005, l:"PJdjlUZEEbc"},   /* 팬 업로드 — ?check 로 확인 */
+    {t:"얼음연못", a:"두번째달 (2nd Moon)", y:2005, l:"I-6uX8eP6VM"},   /* 라이브 영상 · 연도는 원곡 기준 */
+    {t:"국경의 밤", a:"루시드폴 (Lucid Fall)", y:2007, l:"XcXD_wzykt4"},   /* 팬 업로드 — ?check 로 확인 */
+    {t:"사랑의 롤러코스터", a:"요조 (Yozoh) & 소규모 아카시아 밴드", y:2007, l:"NEbqdF3rDSU"},   /* 팬 업로드 — ?check 로 확인 */
+    {t:"파랑새 (Bluebird)", a:"와이낫 (Ynot?)", y:2008, l:"F3I_163Fw2M"},   /* 팬 업로드 — ?check 로 확인 */
+    {t:"비와 당신", a:"럼블피쉬 (Rumble Fish)", y:2008, l:"AVGIho5qcX0"},   /* 팬 업로드 — ?check 로 확인 */
+    {t:"푸른 밤의 BEAT (푸른 밤의 비트)", a:"문샤이너스 (The Moonshiners)", y:2009, l:"hs6S7w4Zp58"},
+    {t:"깊은 밤 안개 속", a:"3호선 버터플라이", y:2009, l:"1gD8Q_KSop4"},   /* 팬 업로드 — ?check 로 확인 */
+    {t:"커피를 마시고 (Cafe Latte)", a:"어반자카파 (Urban Zakapa)", y:2009, l:"k5SE5Ds8d9w"},   /* 팬 업로드 — ?check 로 확인 */
+    {t:"아가미", a:"쏜애플 (THORNAPPLE)", y:2010, l:"d-UMBguNiv0"},   /* 팬 업로드 — ?check 로 확인 */
+    {t:"사랑한다는 말로도 위로가 되지 않는", a:"브로콜리너마저", y:2010, l:"eHG3LQCpVok"},   /* 팬 업로드 — ?check 로 확인 */
+    {t:"오늘밤은 어둠이 무서워요", a:"옥상달빛", y:2010, l:"JtD9hiYKNtk"},   /* 팬 업로드 — ?check 로 확인 */
+    {t:"넌 이별 난 아직", a:"스탠딩에그 (Standing Egg)", y:2010, l:"zlEdKi8MYBs"},
+    {t:"International Love Song (인터내셔널 러브송)", a:"검정치마 (The Black Skirts)", y:2011, l:"80nGOu5rCT0"},
+    {t:"12:00 (열두시) (12시)", a:"칵스 (THE KOXX)", y:2011, l:"kN8RR9ZYcwA"},
+    {t:"그날에 우리", a:"어반자카파 (Urban Zakapa)", y:2011, l:"ZGReh7eNTUU"},
+    {t:"장가갈 수 있을까", a:"커피소년", y:2011, l:"nWBPblWaoD0"},   /* 팬 업로드 — ?check 로 확인 */
+    {t:"돌아오지 않아", a:"이승열", y:2011, l:"x3UQEawJPug"},
+    {t:"여름 밤 탓", a:"슈가볼 (Sugarbowl)", y:2012, l:"pvf4PWKOGOU"},
+    {t:"우리가 있던 시간", a:"스웨덴세탁소", y:2012, l:"o3mql3l8Grc"},
+    {t:"그대에게", a:"강아솔", y:2012, l:"i-XwbvBhoDw"},   /* 라이브 영상 · 연도는 원곡 기준 */
+    {t:"Ocean of Light (오션 오브 라이트)", a:"넬 (NELL)", y:2013, l:"Fafqw05BWAc"},   /* 팬 업로드 — ?check 로 확인 */
+    {t:"시간이 달라서", a:"스탠딩에그 (Standing Egg)", y:2013, l:"5i0j6aosVcg"},
+    {t:"항상 난 그래", a:"스탠딩에그 (Standing Egg)", y:2013, l:"n563rGCgBBk"},
+    {t:"안드로메다 (ANDROMEDA)", a:"체리필터 (Cherry Filter)", y:2014, l:"M5lWvBG77yQ"},
+    {t:"두 손, 너에게", a:"스웨덴세탁소 feat. 최백호", y:2015, l:"Kym6hjTjpvc"},   /* 팬 업로드 — ?check 로 확인 */
+    {t:"청춘 (Youth)", a:"우효 (OOHYO)", y:2016, l:"wrmyqKRGW-0"},
+    {t:"너를 보네", a:"소란 (SORAN) feat. 권정열", y:2016, l:"-RqYAtgg_s4"},
+    {t:"너를 공부해", a:"소란 (SORAN)", y:2016, l:"fRPpDJwzJgU"},
+    {t:"꽃길만 걷게 해줄게", a:"데이브레이크 (Daybreak)", y:2016, l:"49HfFYsh43Y"},
+    {t:"여름밤에 우린", a:"스탠딩에그 (Standing Egg)", y:2016, l:"3HJS0b8d-JA"},
+    {t:"비 (Rain)", a:"폴킴 (Paul Kim)", y:2016, l:"9jFZdu0zTEA"},
+    {t:"노력 (Try)", a:"박원", y:2016, l:"1hZa60t8wSE"},
+    {t:"나만 안되는 연애 (Hard To Love)", a:"볼빨간사춘기", y:2016, l:"iLlLLBuuvVU"},
+    {t:"심술 (Mean)", a:"볼빨간사춘기", y:2016, l:"seoMQRbOHSk"},
+    {t:"좋다고 말해 (Tell Me You Love Me)", a:"볼빨간사춘기", y:2016, l:"y5MAgMVwfFs"},
+    {t:"첫 눈 (The First Snow)", a:"정준일", y:2017, l:"CArrDsjdhbs"},
+    {t:"소원 (Wish)", a:"어반자카파 (Urban Zakapa)", y:2017, l:"E8mi-j2dKSk"},
+    {t:"all of my life (올 오브 마이 라이프)", a:"박원", y:2017, l:"CbNmRJCkwQs"},
+    {t:"Home Sweet Home (홈 스위트 홈)", a:"카더가든 (Car, the garden)", y:2017, l:"MV9kclfajk8"},
+    {t:"버스 (VUS)", a:"크래커 (CRACKER)", y:2018, l:"nOoNJaILgZg"},
+    {t:"모래 (Sand)", a:"보수동쿨러 (Bosudong Cooler)", y:2021, l:"ASP4jiJTSKM"},
+    {t:"joke! (조크)", a:"새소년 (SE SO NEON)", y:2021, l:"_ZaQmQTlVkE"},
+    {t:"꿈에", a:"세이수미 (Say Sue Me)", y:2022, l:"Nr_EU8IGrFY"},
+    {t:"WHAT TIME IS IT NOW? (왓 타임 이즈 잇 나우)", a:"설 (SURL)", y:2022, l:"aSFZSL9SH_4"},
+    {t:"1111", a:"한로로 (HANRORO)", y:2026, l:"Gofn_ULNd5Q"},
+  ];
+INDIE_SONGS2.forEach(sg => { sg.g = 'indie'; initialSongData.push(sg); });
+
+/* 세 번째 추가분. 새 곡은 또 이 아래에 새 목록으로 붙인다. */
+const JPOP_SONGS3 = [
+    {t:"우주전함 야마토 (宇宙戦艦ヤマト) (Space Battleship Yamato)", a:"사사키 이사오 (Isao Sasaki)", y:1974, l:"DJGlWwZtsMo", an:"우주전함 야마토"},   /* 팬 업로드 — ?check 로 확인 */
+    {t:"사랑, 기억하고 있습니까 (愛・おぼえていますか) (Ai Oboete Imasu ka)", a:"이지마 마리 (Mari Iijima)", y:1984, l:"ZvqnkRd1iyw", an:"초시공요새 마크로스"},   /* 팬 업로드 — ?check 로 확인 */
+    {t:"너를 태우고 (君をのせて) (Kimi wo Nosete)", a:"이노우에 아즈미 (Azumi Inoue)", y:1986, l:"SEtbAEjanWo", an:"천공의 성 라퓨타"},   /* 팬 업로드 — ?check 로 확인 */
+    {t:"로맨틱을 줄게 (ロマンティックあげるよ) (Romantic Ageru yo)", a:"하시모토 우시오 (Ushio Hashimoto)", y:1986, l:"8PHGRzf9opk", an:"드래곤볼"},   /* 팬 업로드 — ?check 로 확인 */
+    {t:"양지 (陽だまり) (Hidamari) (햇살)", a:"무라시타 코조 (Kozo Murashita)", y:1987, l:"LXrbdIPHe5Q", an:"메종일각"},   /* 라이브 영상 · 연도는 원곡 기준 */
+    {t:"꿈이 가득 (ゆめいっぱい) (Yume Ippai)", a:"세키구치 유우 (Yu Sekiguchi)", y:1990, l:"ryIkc_iuZCU", an:"마루코는 아홉 살"},
+    {t:"춤추는 폼포코린 (おどるポンポコリン) (Odoru Pompokolin)", a:"B.B.퀸즈 (B.B.QUEENS) (비비퀸즈)", y:1990, l:"-r4DIbDe0DM", an:"마루코는 아홉 살"},   /* 팬 업로드 — ?check 로 확인 */
+    {t:"달려라 정직한 사람 (走れ正直者) (Hashire Shojikimono)", a:"사이조 히데키 (Hideki Saijo)", y:1991, l:"DxGbggj5xso", an:"마루코는 아홉 살"},
+    {t:"미소의 폭탄 (微笑みの爆弾) (Hohoemi no Bakudan)", a:"마와타리 마츠코 (Matsuko Mawatari)", y:1992, l:"KRebcnWzAVI", an:"유유백서"},   /* 팬 업로드 — ?check 로 확인 */
+    {t:"우리는 천사였다 (僕達は天使だった) (Bokutachi wa Tenshi Datta)", a:"카게야마 히로노부 (Hironobu Kageyama)", y:1993, l:"yIEkx4Tw2qo", an:"드래곤볼 Z"},   /* 팬 업로드 — ?check 로 확인 */
+    {t:"WE GOTTA POWER (위 가타 파워)", a:"카게야마 히로노부 (Hironobu Kageyama)", y:1993, l:"Gv1c2G-R5yo", an:"드래곤볼 Z"},   /* 팬 업로드 — ?check 로 확인 */
+    {t:"네가 좋다고 외치고 싶어 (君が好きだと叫びたい) (Kimi ga Suki da to Sakebitai) (너에게로 가는 길)", a:"BAAD (바드)", y:1993, l:"JzurtO4yHrM", an:"슬램덩크"},   /* 팬 업로드 — ?check 로 확인 */
+    {t:"STAND UP TO THE VICTORY (스탠드 업 투 더 빅토리)", a:"카와조에 토모히사 (Tomohisa Kawazoe)", y:1993, l:"A358-QODoI0", an:"기동전사 V건담"},   /* 팬 업로드 — ?check 로 확인 */
+    {t:"그리움과 애달픔과 든든함과 (恋しさとせつなさと心強さと) (Itoshisa to Setsunasa to Kokorozuyosa to)", a:"시노하라 료코 (Ryoko Shinohara)", y:1994, l:"QGYfX8z4goE", an:"스트리트 파이터 II"},
+    {t:"바리바리 최강 No.1 (バリバリ最強No.1) (Baribari Saikyo No.1)", a:"FEEL SO BAD (필 소 배드)", y:1996, l:"W3r_wFIGjHU", an:"지옥선생 누베"},
+    {t:"수수께끼 (謎) (Nazo)", a:"코마츠 미호 (Miho Komatsu)", y:1997, l:"HS1aw5WjWTc", an:"명탐정 코난"},   /* 팬 업로드 — ?check 로 확인 */
+    {t:"메마른 외침 (渇いた叫び) (Kawaita Sakebi)", a:"FIELD OF VIEW (필드 오브 뷰)", y:1998, l:"LfxvAjyFPcg", an:"유희왕"},   /* 팬 업로드 — ?check 로 확인 */
+    {t:"HEATS (히츠)", a:"카게야마 히로노부 (Hironobu Kageyama)", y:1998, l:"qaJw6lqGFew", an:"진 겟타로보"},   /* 팬 업로드 — ?check 로 확인 */
+    {t:"안녕 (おはよう。) (Ohayou) (오하요)", a:"Keno (케노)", y:1999, l:"EMj8X4T2tuM", an:"헌터×헌터"},   /* 팬 업로드 — ?check 로 확인 */
+    {t:"memories (메모리즈)", a:"오오츠키 마키 (Maki Otsuki)", y:1999, l:"2FJlbPqka3M", an:"원피스"},   /* 팬 업로드 — ?check 로 확인 */
+    {t:"플라티나 (プラチナ) (Platinum)", a:"사카모토 마아야 (Maaya Sakamoto)", y:1999, l:"yKIWKlVbNyQ", an:"카드캡터 체리"},   /* 팬 업로드 — ?check 로 확인 */
+    {t:"CHANGE THE WORLD (체인지 더 월드)", a:"V6 (브이식스)", y:2000, l:"Hok551J0Cbc", an:"이누야샤"},
+    {t:"Believe (빌리브)", a:"Folder5 (폴더파이브)", y:2000, l:"qM_FepDsJ-Q", an:"원피스"},
+    {t:"Dearest (디어리스트)", a:"하마사키 아유미 (Ayumi Hamasaki)", y:2001, l:"VFSeESRAPKU", an:"이누야샤"},
+    {t:"언제나 몇 번이라도 (いつも何度でも) (Itsumo Nando Demo) (Always With Me)", a:"키무라 유미 (Youmi Kimura)", y:2001, l:"HnixYctruHg", an:"센과 치히로의 행방불명"},   /* 팬 업로드 — ?check 로 확인 */
+    {t:"Get Over (겟 오버)", a:"dream (드림)", y:2001, l:"QbQfvnyvr78", an:"고스트 바둑왕"},   /* 팬 업로드 — ?check 로 확인 */
+    {t:"바람이 되어 (風になる) (Kaze ni Naru)", a:"츠지 아야노 (Ayano Tsuji)", y:2002, l:"lHWVOfC41L4", an:"고양이의 보은"},
+    {t:"어드밴스 어드벤처 (アドバンス・アドベンチャー) (Advance Adventure)", a:"GARDEN (가든)", y:2002, l:"X_QI7Pe06tQ", an:"포켓몬스터 AG"},   /* 팬 업로드 — ?check 로 확인 */
+    {t:"카사부타 (カサブタ) (Kasabuta) (딱지)", a:"치바 치에미 (Chiemi Chiba)", y:2003, l:"TEZ607s_1b4", an:"금색의 갓슈벨"},   /* 팬 업로드 — ?check 로 확인 */
+    {t:"Reason (리즌)", a:"타마키 나미 (Nami Tamaki)", y:2004, l:"mRM9pTiiHnY", an:"기동전사 건담 SEED DESTINY"},
+    {t:"GO!!! (고)", a:"FLOW (플로우)", y:2004, l:"733J7oUR904", an:"나루토"},
+    {t:"YUME日和 (꿈의 날씨) (유메비요리) (Yume Biyori)", a:"시마타니 히토미 (Hitomi Shimatani)", y:2004, l:"LuNmfDmeCTc", an:"도라에몽"},
+    {t:"꽃 (花) (Hana)", a:"ORANGE RANGE (오렌지 레인지)", y:2004, l:"iYkg90hDInc"},
+    {t:"카르마 (カルマ) (Karma)", a:"BUMP OF CHICKEN (범프 오브 치킨)", y:2005, l:"mTdcxQZcQAE", an:"테일즈 오브 디 어비스"},
+    {t:"테루의 노래 (テルーの唄) (Teru no Uta)", a:"테시마 아오이 (Aoi Teshima)", y:2006, l:"2JB_nG_KMCs", an:"게드전기"},   /* 팬 업로드 — ?check 로 확인 */
+    {t:"COLORS (컬러즈)", a:"FLOW (플로우)", y:2006, l:"H7cykKMpp_I", an:"코드 기어스"},
+    {t:"언인스톨 (アンインストール) (Uninstall)", a:"이시카와 치아키 (Chiaki Ishikawa)", y:2007, l:"aTvexNLRwHw", an:"우리들의"},
+    {t:"벼랑 위의 포뇨 (崖の上のポニョ) (Ponyo)", a:"후지오카 후지마키 & 오하시 노조미 (Nozomi Ohashi)", y:2007, l:"mBfCmfAV6DA", an:"벼랑 위의 포뇨"},   /* 팬 업로드 — ?check 로 확인 */
+    {t:"리플렉티아 (リフレクティア) (Reflectier)", a:"eufonius (유포니어스)", y:2008, l:"7YlDQpHXZPk", an:"트루 티어즈"},   /* 팬 업로드 — ?check 로 확인 */
+    {t:"resonance (레조넌스)", a:"T.M.Revolution (티엠 레볼루션)", y:2008, l:"SNhyVTg5MfA", an:"소울 이터"},   /* 팬 업로드 — ?check 로 확인 */
+    {t:"키세키 (キセキ) (Kiseki) (기적)", a:"GReeeeN (그린) (GRe4N BOYZ)", y:2008, l:"2rl2JWVpUy0"},
+    {t:"only my railgun (온리 마이 레일건)", a:"fripSide (프립사이드)", y:2009, l:"ZhIxg6_Femo", an:"어떤 과학의 초전자포"},
+    {t:"거짓말 (嘘) (Uso)", a:"SID (シド) (시드)", y:2009, l:"eglYGbybkrY", an:"강철의 연금술사"},
+    {t:"물방울 (雫) (Shizuku)", a:"스키마스위치 (スキマスイッチ) (Sukima Switch)", y:2009, l:"2gcH3DTeVf0", an:"짐승의 연주자 에린"},   /* 팬 업로드 — ?check 로 확인 */
+    {t:"Crow Song (크로우 송)", a:"Girls Dead Monster (걸즈 데드 몬스터)", y:2010, l:"sdPwvBJiQJY", an:"Angel Beats!"},   /* 팬 업로드 — ?check 로 확인 */
+    {t:"Alchemy (알케미)", a:"Girls Dead Monster (걸즈 데드 몬스터)", y:2010, l:"v14VKHkslf4", an:"Angel Beats!"},   /* 팬 업로드 — ?check 로 확인 */
+    {t:"My Secret (마이 시크릿)", a:"미즈노 사야 (Saaya Mizuno)", y:2010, l:"mSzgrE2pFjY", an:"회장님은 메이드 사마!"},   /* 팬 업로드 — ?check 로 확인 */
+    {t:"오리온을 잇다 (オリオンをなぞる) (Orion wo Nazoru)", a:"UNISON SQUARE GARDEN (유니즌 스퀘어 가든)", y:2011, l:"Lw5o2pSrVbQ", an:"타이거 앤 버니"},
+    {t:"Can Do (캔 두)", a:"GRANRODEO (그랑로데오)", y:2012, l:"dQ8hMyBUP0Y", an:"쿠로코의 농구"},   /* 팬 업로드 — ?check 로 확인 */
+    {t:"빛난다면 (光るなら) (Hikaru Nara)", a:"Goose house (구스 하우스)", y:2014, l:"SnXkhkEvNIM", an:"4월은 너의 거짓말"},
+    {t:"courage (커리지)", a:"토마츠 하루카 (Haruka Tomatsu)", y:2014, l:"QizqLqGLork", an:"소드 아트 온라인 II"},   /* 팬 업로드 — ?check 로 확인 */
+    {t:"This game (디스 게임)", a:"스즈키 코노미 (Konomi Suzuki)", y:2014, l:"FghoeusbkUk", an:"노 게임 노 라이프"},   /* 팬 업로드 — ?check 로 확인 */
+    {t:"Believe in yourself (빌리브 인 유어셀프)", a:"아베 마오 (Mao Abe)", y:2014, l:"Daw2Ol3nrnM", an:"베이비 스텝"},
+    {t:"네가 아니면 안 될 것 같아 (君じゃなきゃダメみたい) (Kimi ja Nakya Dame Mitai)", a:"오오이시 마사요시 (Masayoshi Oishi)", y:2014, l:"FTgMTXZDu3Q", an:"월간순정 노자키 군"},   /* 팬 업로드 — ?check 로 확인 */
+    {t:"Wake up! (웨이크 업)", a:"AAA (트리플에이)", y:2014, l:"wykx9MzjL-8", an:"원피스"},
+    {t:"Hello, world! (헬로 월드)", a:"BUMP OF CHICKEN (범프 오브 치킨)", y:2015, l:"rOU4YiuaxAM", an:"혈계전선"},
+    {t:"THE HERO !! (더 히어로)", a:"JAM Project (잼 프로젝트)", y:2015, l:"QImBolnTVH8", an:"원펀맨"},
+    {t:"불타 떨어지지 않는 날개 (灼け落ちない翼) (Yakeochinai Tsubasa)", a:"Lia (리아)", y:2015, l:"1MsuXjTlCGE", an:"샬롯"},   /* 팬 업로드 — ?check 로 확인 */
+    {t:"푸른 하늘의 랩소디 (青空のラプソディ) (Aozora no Rhapsody) (Rhapsody of Blue Sky)", a:"fhána (파나) (fhana)", y:2017, l:"maKok2RItxM", an:"코바야시네 메이드래곤"},
+    {t:"Blizzard (블리자드)", a:"미우라 다이치 (Daichi Miura)", y:2018, l:"YqllOJ7ut10", an:"드래곤볼 슈퍼: 브로리"},
+    {t:"veil (베일)", a:"스다 케이나 (須田景凪) (Keina Suda)", y:2019, l:"n7VZxg9pxkg", an:"불꽃 소방대"},
+    {t:"DADDY! DADDY! DO! (대디 대디 두)", a:"스즈키 마사유키 (Masayuki Suzuki)", y:2020, l:"2Od7QCsyqkE", an:"카구야 님은 고백받고 싶어"},
+    {t:"LOST IN PARADISE (로스트 인 파라다이스)", a:"ALI (알리) (아리)", y:2020, l:"tLsJQ5srVQA", an:"주술회전"},
+    {t:"섬광 (閃光) (Senkou)", a:"[Alexandros] (알렉산드로스)", y:2021, l:"xfG6L9I7N8I", an:"섬광의 하사웨이"},
+    {t:"Grandeur (그랜저)", a:"Snow Man (스노우 맨)", y:2021, l:"7RyewjSWnFo", an:"블랙 클로버"},
+    {t:"U (유)", a:"millennium parade (밀레니엄 퍼레이드)", y:2021, l:"R3V4sAXUJ-g", an:"용과 주근깨 공주"},
+    {t:"벌거벗은 용사 (裸の勇者) (Hadaka no Yusha)", a:"Vaundy (바운디)", y:2022, l:"FT0GKCuSaW0", an:"임금님 랭킹"},
+    {t:"지구본 (地球儀) (Chikyugi) (Spinning Globe)", a:"요네즈 켄시 (Kenshi Yonezu)", y:2023, l:"VUsURj_OYdA", an:"그대들은 어떻게 살 것인가"},
+    {t:"파탈 (ファタール) (Fatal)", a:"GEMN (젬)", y:2024, l:"8tQiWHXSGN0", an:"최애의 아이"},
+    {t:"혁명도중 (革命道中) (On The Way) (Kakumei Dochu)", a:"아이나 디 엔드 (アイナ・ジ・エンド) (AiNA THE END)", y:2025, l:"NLIGDjKBLY0", an:"단다단"},
+    {t:"lulu. (루루)", a:"Mrs. GREEN APPLE (미세스 그린 애플)", y:2026, l:"MjeiIal1ZR0", an:"장송의 프리렌"},
+  ];
+JPOP_SONGS3.forEach(sg => { sg.g = 'jpop'; initialSongData.push(sg); });
+
+const INDIE_SONGS3 = [
+    {t:"송시", a:"미선이 (Misoni)", y:1998, l:"gJExuvG_fKU"},   /* 팬 업로드 — ?check 로 확인 */
+    {t:"서커스 매직 유랑단 (Circus Magic Clowns)", a:"크라잉넛 (Crying Nut)", y:1999, l:"PSERpk2dWQs"},
+    {t:"공항 가는 길", a:"마이 앤트 메리 (My Aunt Mary)", y:2004, l:"7v7RoZOunbc"},   /* 팬 업로드 — ?check 로 확인 */
+    {t:"4시 20분", a:"마이 앤트 메리 (My Aunt Mary)", y:2004, l:"-5rsYqvfJko"},   /* 팬 업로드 — ?check 로 확인 */
+    {t:"나를 잊었나요? (나를 잊었나요)", a:"언니네 이발관", y:2004, l:"2KS8BmVHOt8"},   /* 라이브 영상 · 연도는 원곡 기준 */
+    {t:"명동콜링", a:"크라잉넛 (Crying Nut)", y:2006, l:"9WRFP8I17u4"},   /* 팬 업로드 — ?check 로 확인 */
+    {t:"룩셈부르크 (Luxembourg)", a:"크라잉넛 (Crying Nut)", y:2006, l:"T3eEZ-_2m9w"},
+    {t:"좋지 아니한가", a:"크라잉넛 (Crying Nut)", y:2007, l:"sVTgvQqEgvU"},
+    {t:"유자차", a:"브로콜리너마저", y:2008, l:"IM_2zTLKeak"},
+    {t:"Antifreeze (안티프리즈)", a:"검정치마 (The Black Skirts)", y:2008, l:"PGADim6UzHE"},
+    {t:"가장 보통의 존재", a:"언니네 이발관", y:2008, l:"6w3RaLM9URQ"},   /* 팬 업로드 — ?check 로 확인 */
+    {t:"Jungle the Black (정글 더 블랙)", a:"갤럭시 익스프레스 (Galaxy Express)", y:2008, l:"t_5e1oIcIaQ"},   /* 팬 업로드 — ?check 로 확인 */
+    {t:"별빛이 내린다", a:"안녕바다", y:2009, l:"3U4mxBpX_m4"},
+    {t:"그대 걷던 길", a:"노리플라이 (no reply)", y:2009, l:"wgN7bB_ZzcY"},
+    {t:"석봉아", a:"불나방스타쏘세지클럽", y:2009, l:"BjczFhIpPWo"},   /* 팬 업로드 — ?check 로 확인 */
+    {t:"울지마", a:"브로콜리너마저", y:2010, l:"pUKfC9AkQ3Y"},   /* 라이브 영상 · 연도는 원곡 기준 */
+    {t:"좋다", a:"데이브레이크 (Daybreak)", y:2010, l:"C2KQVD0GeaM"},   /* 팬 업로드 — ?check 로 확인 */
+    {t:"옥상달빛", a:"옥상달빛", y:2010, l:"irk7R4V_L2w"},
+    {t:"요즘 너 말야", a:"제이레빗 (J Rabbit)", y:2010, l:"b3VGQ5u43kw"},
+    {t:"내가 되었으면", a:"노리플라이 (no reply)", y:2010, l:"ZHY3LGTR-pE"},
+    {t:"토요일 밤이 좋아 (Saturday Night Fever)", a:"로맨틱펀치 (Romantic Punch)", y:2010, l:"-uOiTWC2_C8"},
+    {t:"붉은 밭", a:"국카스텐 (Guckkasten)", y:2010, l:"y4oXMvoDUME"},   /* 팬 업로드 — ?check 로 확인 */
+    {t:"선인장", a:"에피톤 프로젝트 (Epitone Project) feat. 심규선", y:2010, l:"il1mSgfPYqg"},   /* 팬 업로드 — ?check 로 확인 */
+    {t:"가을목이", a:"소란 (SORAN)", y:2010, l:"26QmNiFP1P4"},   /* 라이브 영상 · 연도는 원곡 기준 */
+    {t:"빨간 피터", a:"쏜애플 (THORNAPPLE)", y:2010, l:"W6AZscGtRqI"},   /* 라이브 영상 · 연도는 원곡 기준 */
+    {t:"플랑크톤", a:"쏜애플 (THORNAPPLE)", y:2010, l:"omRph6UlqYw"},   /* 라이브 영상 · 연도는 원곡 기준 */
+    {t:"이유", a:"쏜애플 (THORNAPPLE)", y:2010, l:"L7QGm8bvVCc"},   /* 라이브 영상 · 연도는 원곡 기준 */
+    {t:"아지랑이", a:"쏜애플 (THORNAPPLE)", y:2010, l:"dUWeF7pJBNc"},   /* 라이브 영상 · 연도는 원곡 기준 */
+    {t:"Trouble Maker (트러블 메이커)", a:"칵스 (THE KOXX)", y:2010, l:"xcudnnCQL_k"},   /* 라이브 영상 · 연도는 원곡 기준 */
+    {t:"Benjamin (벤자민)", a:"옐로우 몬스터즈 (Yellow Monsters)", y:2010, l:"kHoVW1g-lrY"},   /* 팬 업로드 — ?check 로 확인 */
+    {t:"없는 게 메리트", a:"옥상달빛", y:2011, l:"efD2LmtswEU"},
+    {t:"우리 지금 만나", a:"장기하와 얼굴들", y:2011, l:"TcHKWUOMLpk"},
+    {t:"60's Cardin (식스티스 카르뎅)", a:"글렌체크 (Glen Check)", y:2011, l:"pdKVD8UhV6c"},
+    {t:"백야", a:"짙은 (Zitten)", y:2011, l:"pyYsTmGJEWY"},
+    {t:"새벽녘", a:"에피톤 프로젝트 (Epitone Project)", y:2012, l:"rAXbmSDG-_M"},
+    {t:"풍문으로 들었소", a:"장기하와 얼굴들", y:2012, l:"KcjjTWn8AVQ"},
+    {t:"소년이 어른이 되어", a:"몽니 (MONNI)", y:2012, l:"xmvDSF-sO7E"},   /* 라이브 영상 · 연도는 원곡 기준 */
+    {t:"행운을 빌어요", a:"페퍼톤스 (Peppertones)", y:2012, l:"U6dTSMCqlp4"},
+    {t:"Happy Things (해피 띵즈)", a:"제이레빗 (J Rabbit)", y:2012, l:"06OOiSz2poI"},   /* 팬 업로드 — ?check 로 확인 */
+    {t:"송곳니", a:"전기뱀장어", y:2012, l:"C2wFBc4X4pg"},
+    {t:"헤어지는 날 바로 오늘", a:"3호선 버터플라이", y:2012, l:"AfwqilBP-1Q"},   /* 라이브 영상 · 연도는 원곡 기준 */
+    {t:"마중가는 길", a:"프롬 (Fromm)", y:2013, l:"zvA0XGokhgc"},   /* 라이브 영상 · 연도는 원곡 기준 */
+    {t:"너와 나의", a:"프롬 (Fromm)", y:2013, l:"zZp4v_1tGSY"},   /* 라이브 영상 · 연도는 원곡 기준 */
+    {t:"리코타 치즈 샐러드", a:"소란 (SORAN)", y:2013, l:"jMjtC6T7-3g"},   /* 라이브 영상 · 연도는 원곡 기준 */
+    {t:"사랑하긴 했었나요 (스쳐가는 인연이었나요)", a:"잔나비 (JANNABI)", y:2014, l:"gvnpf6uy8ZY"},   /* 라이브 영상 · 연도는 원곡 기준 */
+    {t:"내 사람", a:"장기하와 얼굴들", y:2014, l:"S86Cr1kaH7I"},
+    {t:"시퍼런 봄", a:"쏜애플 (THORNAPPLE)", y:2014, l:"ProKLxIvQUU"},   /* 팬 업로드 — ?check 로 확인 */
+    {t:"어제 차이고", a:"스텔라장 (Stella Jang)", y:2014, l:"nzPbn_mvkzY"},   /* 라이브 영상 · 연도는 원곡 기준 */
+    {t:"꽃", a:"정밀아", y:2014, l:"qFrwYkKD-Cc"},   /* 라이브 영상 · 연도는 원곡 기준 */
+    {t:"Hollywood (할리우드)", a:"검정치마 (The Black Skirts)", y:2015, l:"uuGtrxDsrws"},
+    {t:"와리가리 (Comes And Goes)", a:"혁오 (HYUKOH)", y:2015, l:"dnkew_aarRw"},
+    {t:"Panda Bear (판다 베어)", a:"혁오 (HYUKOH)", y:2015, l:"4Wtfz8XqhZA"},   /* 라이브 영상 · 연도는 원곡 기준 */
+    {t:"티라미수 케익 (티라미수 케이크) (Tiramisu Cake)", a:"위아더나잇 (We Are The Night)", y:2015, l:"3pb0tXvhBhs"},
+    {t:"내 고향 서울엔", a:"검정치마 (The Black Skirts)", y:2016, l:"osdysFalds4"},
+    {t:"뜨거운 여름밤은 가고 남은 건 볼품없지만 (Summer) (뜨거운 여름밤은 가고)", a:"잔나비 (JANNABI)", y:2016, l:"f5wCZ0-3Eos"},
+    {t:"서울", a:"쏜애플 (THORNAPPLE)", y:2016, l:"4H2G9NWVo3Q"},
+    {t:"적도", a:"전기뱀장어", y:2016, l:"MOVV8ksdTxM"},
+    {t:"어떻게 생각해", a:"치즈 (CHEEZE)", y:2016, l:"Frs7j21R4Cc"},
+    {t:"TOMBOY (톰보이)", a:"혁오 (HYUKOH)", y:2017, l:"pC6tPEaAiYU"},
+    {t:"나랑 아니면", a:"검정치마 (The Black Skirts)", y:2017, l:"0dRo5Kbgx6c"},
+    {t:"깊은 우리 젊은 날", a:"위아더나잇 (We Are The Night)", y:2017, l:"H9bub8yFl00"},
+    {t:"파도", a:"새소년 (SE SO NEON)", y:2017, l:"HdkSpALG3A4"},   /* 라이브 영상 · 연도는 원곡 기준 */
+    {t:"여름깃", a:"새소년 (SE SO NEON)", y:2017, l:"CosFZpLpPfc"},   /* 라이브 영상 · 연도는 원곡 기준 */
+    {t:"San Francisco (샌프란시스코)", a:"아도이 (ADOY)", y:2017, l:"Z17UnF0egJ0"},
+    {t:"Grace (그레이스)", a:"아도이 (ADOY)", y:2017, l:"TS87gVP8iFo"},   /* 라이브 영상 · 연도는 원곡 기준 */
+    {t:"I Just Can't Forget Her (아이 저스트 캔트 포겟 허)", a:"아도이 (ADOY)", y:2017, l:"8hKD_dCwOmE"},   /* 라이브 영상 · 연도는 원곡 기준 */
+    {t:"봄", a:"데카당 (Decadent)", y:2017, l:"w4eg5p7sXoY"},   /* 라이브 영상 · 연도는 원곡 기준 */
+    {t:"명왕성", a:"신해경", y:2017, l:"h-WQOVP9hfg"},   /* 라이브 영상 · 연도는 원곡 기준 */
+    {t:"이유도 없이 나는 섬으로 가네", a:"도마 (Doma)", y:2017, l:"tNGMKRiSyeE"},   /* 라이브 영상 · 연도는 원곡 기준 */
+    {t:"Wonder (원더)", a:"아도이 (ADOY)", y:2018, l:"DohcBXkt0HM"},
+    {t:"눈", a:"설 (SURL)", y:2018, l:"zRc5o3NXHE4"},   /* 라이브 영상 · 연도는 원곡 기준 */
+    {t:"The Lights Behind You (더 라이츠 비하인드 유)", a:"설 (SURL)", y:2018, l:"uqmX8voq178"},
+    {t:"Summer (서머)", a:"더 발룬티어스 (The Volunteers)", y:2018, l:"13EWqjMqkiY"},
+    {t:"땡볕", a:"CHS (씨에이치에스)", y:2018, l:"teXv84f56TI"},   /* 라이브 영상 · 연도는 원곡 기준 */
+    {t:"Cilla (실라)", a:"설 (SURL)", y:2019, l:"0Tz3UzpUPto"},
+    {t:"0308 (공삼공팔)", a:"보수동쿨러 (Bosudong Cooler)", y:2019, l:"WHhbac6PVqs"},
+    {t:"로마네스크 (Romanesque)", a:"쏜애플 (THORNAPPLE)", y:2019, l:"d9iPnELxm3M"},
+    {t:"은하", a:"쏜애플 (THORNAPPLE)", y:2019, l:"8fCfMCozRhA"},
+    {t:"가장 멋진 파도", a:"전기뱀장어", y:2019, l:"4NgPgdh4fvY"},
+    {t:"우리 (Us)", a:"까데호 (CADEJO)", y:2019, l:"VhrVc2av0Ws"},
+    {t:"yours (유어스)", a:"데이먼스 이어 (Damons year)", y:2019, l:"QMZx5nBUTXM"},
+    {t:"나에게서 당신에게", a:"정우", y:2019, l:"zRqp4ESj3vc"},   /* 팬 업로드 — ?check 로 확인 */
+    {t:"좋은 밤 좋은 꿈", a:"너드커넥션 (Nerd Connection)", y:2020, l:"g-rZeTNIw7E"},
+    {t:"개화 (Flowering)", a:"루시 (LUCY)", y:2020, l:"WQdFA55hT80"},
+    {t:"조깅 (Jogging)", a:"루시 (LUCY)", y:2020, l:"YdWBnqQgqSk"},
+    {t:"선잠 (Snooze)", a:"루시 (LUCY)", y:2020, l:"MR9tD-dkqXI"},
+    {t:"가을밤에 든 생각", a:"잔나비 (JANNABI)", y:2020, l:"9T_uq_HpfyQ"},
+    {t:"Don't Say No (돈 세이 노)", a:"설 (SURL) feat. 박재범", y:2020, l:"eSho9M04-eU"},
+    {t:"seasons (시즌스)", a:"wave to earth (웨이브 투 어스)", y:2020, l:"M7R7-qnTsFw"},
+    {t:"surf. (서프)", a:"wave to earth (웨이브 투 어스)", y:2020, l:"z3tXxlypZ08"},
+    {t:"동그라미", a:"최유리", y:2020, l:"FQttWOpmMT8"},   /* 팬 업로드 — ?check 로 확인 */
+    {t:"영원은 그렇듯", a:"리도어 (Redoor)", y:2021, l:"ydx6O9ZWlDU"},
+    {t:"새벽별 (The Dawn Star)", a:"터치드 (TOUCHED)", y:2021, l:"feLXlFkdazM"},
+    {t:"히어로 (Hero)", a:"루시 (LUCY)", y:2021, l:"RTiBP4OygiE"},
+    {t:"LETTER (레터)", a:"유다빈밴드 (YUDABINBAND)", y:2021, l:"_rpjNFcf4Q4"},   /* 라이브 영상 · 연도는 원곡 기준 */
+    {t:"외딴섬 로맨틱", a:"잔나비 (JANNABI)", y:2021, l:"vrDjwvi-f94"},
+    {t:"밤의 공원", a:"잔나비 (JANNABI)", y:2021, l:"K1ibZlElYlk"},   /* 라이브 영상 · 연도는 원곡 기준 */
+    {t:"낭만젊음사랑", a:"이세계", y:2021, l:"nGOX-sWghvE"},
+    {t:"김철수 씨 이야기", a:"허회경", y:2021, l:"0kmHEKcRjpo"},   /* 팬 업로드 — ?check 로 확인 */
+    {t:"비틀비틀 짝짜꿍", a:"한로로 (HANRORO)", y:2022, l:"eERmo7trq4k"},
+    {t:"놀이 (PLAY)", a:"루시 (LUCY)", y:2022, l:"wFJxzoljf10"},
+    {t:"Highlight (하이라이트)", a:"터치드 (TOUCHED)", y:2022, l:"iTFekOWBblg"},   /* 라이브 영상 · 연도는 원곡 기준 */
+    {t:"괜찮아 (Fine)", a:"소란 (SORAN)", y:2022, l:"b5yD6j1MQM4"},
+    {t:"Take On (테이크 온)", a:"지소쿠리클럽 (jisokuryClub)", y:2022, l:"9DHH0MuiVEE"},
+    {t:"아니 근데 진짜 (Unbelievable)", a:"루시 (LUCY)", y:2023, l:"3qtrJHLjfEI"},
+    {t:"아지랑이 (Haze)", a:"루시 (LUCY)", y:2023, l:"uSW1iY2iacc"},
+    {t:"야경", a:"터치드 (TOUCHED)", y:2023, l:"jZwwgYsijOs"},
+    {t:"항해 (Voyage)", a:"유다빈밴드 (YUDABINBAND)", y:2023, l:"Gbb2A5m7d_4"},
+    {t:"bad (배드)", a:"wave to earth (웨이브 투 어스)", y:2023, l:"6Q5xqNkCk7w"},
+    {t:"Tik Tak Tok (틱택톡)", a:"실리카겔 (Silica Gel)", y:2023, l:"DIPxnt5vnhU"},
+    {t:"자처", a:"한로로 (HANRORO)", y:2023, l:"QxzPatGjsQE"},   /* 팬 업로드 — ?check 로 확인 */
+    {t:"집 (HOME)", a:"한로로 (HANRORO)", y:2024, l:"U4-cz9NHQv4"},
+    {t:"생존법 (How To Go On)", a:"한로로 (HANRORO)", y:2024, l:"puw1hdSnSX0"},
+    {t:"Not Out (낫 아웃)", a:"드래곤포니 (Dragon Pony)", y:2025, l:"Lt8zfb4Mqr0"},
+    {t:"0+0 (영 더하기 영) (제로 플러스 제로)", a:"한로로 (HANRORO)", y:2025, l:"_Ngk-DCHfD0"},
+  ];
+INDIE_SONGS3.forEach(sg => { sg.g = 'indie'; initialSongData.push(sg); });
+/* 네 번째 추가분 — J-POP 200곡 맞춤. 새 곡은 또 이 아래에 새 목록으로 붙인다. */
+const JPOP_SONGS4 = [
+    {t:"전력소년 (全力少年) (Zenryoku Shonen)", a:"스키마스위치 (スキマスイッチ) (Sukima Switch)", y:2005, l:"IvDTkTKi5pA"},
+    {t:"고마워 (ありがとう) (Arigato) (아리가토)", a:"이키모노가카리 (Ikimonogakari)", y:2010, l:"VZBU8LvZ91Q"},
+  ];
+JPOP_SONGS4.forEach(sg => { sg.g = 'jpop'; initialSongData.push(sg); });
+/* 인디 목록에 넣었지만 인디 밴드로 보기 어려운 곡 — 지우면 번호가 밀리므로 K-POP 으로 옮기기만 한다 */
+const NOT_INDIE = new Set(['9jFZdu0zTEA', 'CArrDsjdhbs', 'E8mi-j2dKSk', 'ZGReh7eNTUU', 'k5SE5Ds8d9w', 'iLlLLBuuvVU', 'seoMQRbOHSk', 'y5MAgMVwfFs', '1hZa60t8wSE', 'CbNmRJCkwQs', 'AVGIho5qcX0', 'M5lWvBG77yQ', 'iXVXgnE-L3E', 'ZH8Z3nUK8q8', 'KK-ffKikwBw', 'x3UQEawJPug', 'ZA3--erhtEI', 'Fafqw05BWAc', 'W6JnhyYPWKw', '2GWFpQbaLRM', 'LbPhA8tm8S0', '8eLYd_TuDlg']);
+initialSongData.forEach(sg => { if(sg.g === 'indie' && NOT_INDIE.has(sg.l)) delete sg.g; });
+/* K-POP 목록에 원래 있던 인디 곡 — K-POP 을 골라도, 인디를 골라도 나온다 */
+const ALSO_INDIE = new Set(['GpQ222I1ULc','bL-ueHzY2yM','xqtO-ekXRZw','PIFsgs0Bilk','NFfPxExTyYA','bVrW1eDMtL8',
+  'Wlps3G2RYIU','d124MU8-Eo0','nj2b9teoQSY','jb1FCdkadlo','KsznX5j2oQ0','I0Hu7PRF4j0','lQcnNPqy2Ww','U31mUH2DnWk','PJYn36scRMI',
+  'MStMdxnrYyY','c-_LbpGK034','t0BHhqw_Ecc']);
+initialSongData.forEach(sg => { if(!sg.g && ALSO_INDIE.has(sg.l)) sg.ind = 1; });
 /* ---------------- 공통 도구 ---------------- */
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1228,6 +1678,7 @@ function persistBad(){ store.set(BAD_KEY, JSON.stringify([...badIds])); }
 const WIN_CARDS=10, START_TOKENS=2, MAX_TOKENS=5;
 const COST_SKIP=1, COST_CHALLENGE=1, COST_GRAB=3;
 const SONG = i => initialSongData[i];
+const animeOf = sg => sg.an ? ` 〔${sg.an}〕` : '';
 /* 목표 카드 수는 판마다 다를 수 있다 (교실 모드에서 5·7·10장 중 고름) */
 const winOf = s => (s && s.win) || WIN_CARDS;
 /* 카훗식 점수 (교실 개인전에서만 켠다) — 맞히면 기본 점수 + 빨리 놓을수록 보너스 */
@@ -1268,34 +1719,67 @@ function norm(s){
   if(s.judge==null) s.judge=null;
   return s;
 }
-/* 노래 종류 — kpop: K-POP만 · mix: K-POP + 팝송 · pop: 팝송만 */
-const MUS_OPTS = [{v:'kpop',t:'🇰🇷 K-POP만'},{v:'mix',t:'🌏 K-POP + 팝송'},{v:'pop',t:'🌎 팝송만'}];
-const MUS_LABEL = { kpop:'K-POP', mix:'K-POP + 팝송', pop:'팝송' };
-const normMus = v => (v === 'mix' || v === 'pop') ? v : 'kpop';
+/* 노래 종류 — 여러 개를 함께 고를 수 있다. 'kpop+jpop' 처럼 + 로 이어 저장 (예전 값 'mix' 는 K-POP + 팝송) */
+const MUS_KINDS = [{v:'kpop',t:'K-POP'},{v:'indie',t:'인디'},{v:'pop',t:'팝송'},{v:'jpop',t:'J-POP·애니'}];
+const normMus = v => {
+  const has = (v === 'mix' ? 'kpop+pop' : String(v||'')).split('+');
+  return MUS_KINDS.map(k => k.v).filter(k => has.includes(k)).join('+') || 'kpop';
+};
+const musLabel = v => normMus(v).split('+').map(k => MUS_KINDS.find(m => m.v === k).t).join(' + ');
+/* 누를 때마다 켜고 끄는 버튼 줄. 하나는 꼭 남아 있어야 한다 */
+function musRow(box, cur, pick){
+  const on = normMus(cur).split('+');
+  box.innerHTML = '';
+  MUS_KINDS.forEach(k => {
+    const b = document.createElement('button'), sel = on.includes(k.v);
+    b.textContent = (sel ? '✓ ' : '') + k.t;
+    if(sel) b.className = 'sel';
+    b.setAttribute('aria-pressed', sel);
+    b.onclick = () => {
+      const next = sel ? on.filter(x => x !== k.v) : [...on, k.v];
+      if(!next.length) return toast('노래 종류를 하나는 골라 주세요');
+      pick(normMus(next.join('+')));
+    };
+    box.appendChild(b);
+  });
+  const n = document.createElement('div');
+  n.className = 'note'; n.style.cssText = 'flex:0 0 100%;margin:2px 0 0';
+  n.textContent = `여러 개를 함께 고를 수 있어요 · 지금 ${musPools(cur).reduce((c,p) => c + p.length, 0)}곡`;
+  box.appendChild(n);
+}
 /* 마지막으로 고른 노래 종류 (기기에 저장) */
 let musPref = normMus(store.get('ht_mus'));
 function setLocalPlay(v){ localPlay = v; store.set('ht_play', String(v)); }
 function setMusPref(v){ musPref = normMus(v); store.set('ht_mus', musPref); }
 
-const MIX_POP = 0.35;   // 'K-POP + 팝송'에서 팝송이 나올 비율 (K-POP 곡 수가 훨씬 많아서 비율을 맞춰 섞는다)
 function shuf(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
-function shuffled(mus){
-  mus = normMus(mus);
+/* 고른 종류마다 곡 번호 묶음을 만든다 (같은 곡이 두 묶음에 들어가지 않게) */
+function musPools(mus){
+  const on = normMus(mus).split('+');
   const ok = initialSongData.map((s,i)=>i).filter(i=>!badIds.has(initialSongData[i].l));
-  const kp = shuf(ok.filter(i => initialSongData[i].g !== 'pop'));
-  const pp = shuf(ok.filter(i => initialSongData[i].g === 'pop'));
-  if(mus === 'kpop') return kp;
-  if(mus === 'pop') return pp;
-  /* 섞기: 뽑는 순서대로 팝송을 약 35% 비율로 끼워 넣고, 팝송이 다 떨어지면 K-POP만 남는다.
-     카드는 덱 끝에서 뽑으므로(pop) 다 만든 뒤 뒤집는다 */
-  const order = [];
-  while(kp.length || pp.length){
-    const takePop = pp.length && (!kp.length || Math.random() < MIX_POP);
-    order.push(takePop ? pp.pop() : kp.pop());
-  }
-  return order.reverse();
+  return on.map(k => ok.filter(i => {
+    const sg = initialSongData[i];
+    if(k === 'indie') return sg.g === 'indie' || sg.ind;
+    if(k === 'kpop')  return !sg.g && !(sg.ind && on.includes('indie'));
+    return sg.g === k;
+  }));
 }
-/* opt = { win, pts, gmode:'cards'|'rounds', rounds, now, mus:'kpop'|'mix'|'pop' } */
+/* K-POP 곡 수가 훨씬 많아서 그냥 섞으면 다른 종류가 거의 안 나온다 → 종류별 비율로 뽑는다
+   (K-POP + 한 종류면 약 65:35, K-POP 없이 고르면 똑같은 비율) */
+const MUS_WEIGHT = { kpop:65, indie:35, pop:35, jpop:35 };
+function shuffled(mus){
+  const on = normMus(mus).split('+');
+  let pools = musPools(mus).map((list,i) => ({ w:MUS_WEIGHT[on[i]], list:shuf(list) })).filter(p => p.list.length);
+  const order = [];
+  while(pools.length){
+    let r = Math.random() * pools.reduce((c,p) => c + p.w, 0);
+    const p = pools.find(x => (r -= x.w) < 0) || pools[0];
+    order.push(p.list.pop());
+    if(!p.list.length) pools = pools.filter(x => x !== p);
+  }
+  return order.reverse();      // 카드는 덱 끝에서 뽑으므로 뒤집는다
+}
+/* opt = { win, pts, gmode:'cards'|'rounds', rounds, now, mus:'kpop+indie+pop+jpop' 중 고른 것 } */
 function newGame(list, opt){
   opt = opt || {};
   const deck = shuffled(opt.mus);
@@ -1841,7 +2325,7 @@ function makeCard(idx, revealed){
   el.innerHTML = '<div class="drag-handle"></div><button class="play-btn">🎧 재생</button>'
                + '<span class="info-text"></span><span class="year-tag"></span>';
   el.songIdx = idx;
-  el.querySelector('.info-text').textContent = revealed ? (sg.a + ' - ' + sg.t) : '? ? ? - ? ? ?';
+  el.querySelector('.info-text').textContent = revealed ? (sg.a + ' - ' + sg.t + animeOf(sg)) : '? ? ? - ? ? ?';
   el.querySelector('.year-tag').textContent = sg.y;
   /* 칠판+모둠기기 모드에서 학생 기기는 소리를 내지 않는다 (칠판에서만 들려줌) */
   if(quietMode() && !revealed){ btnOf(el).textContent = '🔇 칠판에서'; btnOf(el).disabled = true; btnOf(el).style.opacity = '.5'; }
@@ -2101,7 +2585,7 @@ function renderGame(){
                           : isBoard ? ('🏫 칠판 · 방 ' + ROOM)
                           : isWatch ? ('👀 관전 · 방 ' + ROOM)
                           : (MODE === 'online') ? ('방 ' + ROOM) : '로컬';
-  if(G.phase === 'show' && G.last) onAir(G.last.msg + ' — ' + SONG(G.last.song).a + ' · ' + SONG(G.last.song).t + ' (' + SONG(G.last.song).y + ')');
+  if(G.phase === 'show' && G.last) onAir(G.last.msg + ' — ' + SONG(G.last.song).a + ' · ' + SONG(G.last.song).t + animeOf(SONG(G.last.song)) + ' (' + SONG(G.last.song).y + ')');
   else if(G.phase === 'place' && isBoard && MODE === 'online') onAir('🎧 칠판에서 재생을 누르고, ' + G.players[G.turn].name + '이(가) 자기 기기에서 카드를 놓아요');
   else if(G.phase === 'place' && isWatch) onAir('👀 관전 중 — ' + G.players[G.turn].name + ' 차례예요');
   else if(G.phase === 'place' && quietMode() && iAct(G)) onAir('🔇 소리는 칠판에서 나와요 — 카드를 알맞은 자리로 옮기세요');
@@ -2291,8 +2775,8 @@ function restartGame(){
    ========================================================= */
 let lcN = 2;
 function buildLocalSetup(){
-  const pickMus = v => { setMusPref(v); csBtnRow($('#lcMus'), MUS_OPTS, musPref, pickMus); };
-  csBtnRow($('#lcMus'), MUS_OPTS, musPref, pickMus);
+  const pickMus = v => { setMusPref(v); musRow($('#lcMus'), musPref, pickMus); };
+  musRow($('#lcMus'), musPref, pickMus);
   const pickPlay = v => { setLocalPlay(v); csBtnRow($('#lcPlay'), PLAY_OPTS, localPlay, pickPlay); };
   csBtnRow($('#lcPlay'), PLAY_OPTS, localPlay, pickPlay);
   const box = $('#lcCount'); box.innerHTML = '';
@@ -2625,7 +3109,7 @@ function renderBoardLobby(){
           <p class="note">위 주소 → <b>🙋 코드로 참여하기</b> → 코드 입력</p>
         </div>
       </div>
-      <p class="bl-cap">${r.tl ? `⏱ 차례 ${r.tl}초 · ` : ''}${ps.length}${unit} 들어옴 (최대 ${cap}${unit}) · 2${unit} 이상이면 시작할 수 있어요 · 🎵 ${MUS_LABEL[normMus(r.mus)]}${nWatch(r) ? ` · 👀 관전 ${nWatch(r)}명` : ''}</p>
+      <p class="bl-cap">${r.tl ? `⏱ 차례 ${r.tl}초 · ` : ''}${ps.length}${unit} 들어옴 (최대 ${cap}${unit}) · 2${unit} 이상이면 시작할 수 있어요 · 🎵 ${musLabel(r.mus)}${nWatch(r) ? ` · 👀 관전 ${nWatch(r)}명` : ''}</p>
       <ul class="teamlist">${ps.length ? ps.map(([id,p])=>`<li>${esc(p.name)}</li>`).join('') : '<li style="border-style:dashed;color:#9fb3c6;font-weight:700">아직 아무도 없어요</li>'}</ul>
       <div class="lbacts"><button class="btn big" id="lbStart" ${ps.length<2?'disabled':''}>게임 시작</button>
       <button class="btn ghost small" id="lbCopy">초대 링크 복사</button></div>
@@ -2662,7 +3146,7 @@ function renderLobby(){
         <div class="field"><label>⏱ 차례 시간 제한 (지나면 방장 기기가 저절로 넘겨요)</label><div class="opt-row" id="lbTl"></div></div>
         <div class="field"><label>🔥 도전 시간</label><div class="opt-row" id="lbAsk"></div></div>
         <div class="field"><label>🎵 노래 듣는 길이</label><div class="opt-row" id="lbPlay"></div></div>`
-      : `<p class="note">🎵 노래 종류: <b>${MUS_LABEL[normMus(r.mus)]}</b>${r.tl ? ` · ⏱ 차례 ${r.tl}초` : ''}</p>`}
+      : `<p class="note">🎵 노래 종류: <b>${musLabel(r.mus)}</b>${r.tl ? ` · ⏱ 차례 ${r.tl}초` : ''}</p>`}
     ${nWatch(r) ? `<p class="note">👀 관전 ${nWatch(r)}명</p>` : ''}
     ${isWatch ? '<p class="note">👀 관전 중이에요 — 게임이 시작되면 화면이 바뀌어요</p>'
      : r.classMode ? '<p class="note">🏫 선생님이 칠판에서 시작하기를 기다리는 중…</p>'
@@ -2670,7 +3154,7 @@ function renderLobby(){
              : '<p class="note">방장이 시작하기를 기다리는 중…</p>'}`;
   $('#lbCopy').onclick = () => { navigator.clipboard ? navigator.clipboard.writeText(link).then(()=>toast('링크를 복사했어요'), ()=>toast(link)) : toast(link); };
   const lm = $('#lbMus');
-  if(lm) csBtnRow(lm, MUS_OPTS, normMus(r.mus), v => { setMusPref(v); roomRef.child('mus').set(v).catch(()=>{}); });
+  if(lm) musRow(lm, r.mus, v => { setMusPref(v); roomRef.child('mus').set(v).catch(()=>{}); });
   const lt = $('#lbTl');
   if(lt) csBtnRow(lt, TL_OPTS, r.tl|0, v => { roomRef.child('tl').set(v).catch(()=>{}); });
   const la = $('#lbAsk');
@@ -3001,8 +3485,7 @@ function buildClassSetup(){
     pick.appendChild(b);
   });
   csBtnRow($('#csSize'), CS_SIZES, cs.size, v => { cs.size = v; buildClassSetup(); });
-  $('#csPopN').textContent = POP_SONGS.length;
-  csBtnRow($('#csMus'), MUS_OPTS, musPref, v => { csKeepNames(); setMusPref(v); buildClassSetup(); });
+  musRow($('#csMus'), musPref, v => { csKeepNames(); setMusPref(v); buildClassSetup(); });
 
   const o = $('#csOpts');
   const winRow = `<div class="field"><label>목표 카드 수 (몇 장 모으면 이기나요)</label><div class="opt-row" id="csWin"></div>
